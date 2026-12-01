@@ -316,9 +316,9 @@ export function externalError(error: unknown, family?: ConnectorFamily) {
   const service = family ? familyNames[family] : "";
   if (/refused the token|login page/i.test(text))
     return service
-      ? t("{service} refused the connection's token. Update it in Flowly settings → Connections.", { service })
-      : t("The service refused the connection's token. Update it in Flowly settings → Connections.");
-  if (/unreachable|busy or unavailable|asked Flowly to wait|rate limit|slow down/i.test(text))
+      ? t("{service} refused the connection's token. Update it in Worklane settings → Connections.", { service })
+      : t("The service refused the connection's token. Update it in Worklane settings → Connections.");
+  if (/unreachable|busy or unavailable|asked Worklane to wait|rate limit|slow down/i.test(text))
     return service ? t("{service} is unreachable right now. Try again shortly.", { service }) : t("The service is unreachable right now. Try again shortly.");
   if (/connection was removed/i.test(text)) return t("This connection was removed. Add it again in Settings → Connections to read the item here; opening it in the browser still works.");
   return text;
@@ -423,7 +423,7 @@ export function LinkExternal({
         <Theme.Provider value={theme}>
           <View style={{ gap: space[3] }}>
             <Label muted size={font.sm}>
-              {t("It becomes an input of this card. Agents read it every turn; Flowly never changes it in {service}.", { service: familyNames[family] })}
+              {t("It becomes an input of this card. Agents read it every turn; Worklane never changes it in {service}.", { service: familyNames[family] })}
             </Label>
             {!!error && <Notice>{error}</Notice>}
             {confirming ? (
@@ -716,8 +716,8 @@ function ConnectionEditor({ family, connection, onClose }: { family: ConnectorFa
           {linkedCards
             ? tn(
                 linkedCards,
-                "{n} card has items from this {service}. They keep the link and key, but Flowly and agents can't read them until you add this {service} again; then they work as before.",
-                "{n} cards have items from this {service}. They keep the link and key, but Flowly and agents can't read them until you add this {service} again; then they work as before.",
+                "{n} card has items from this {service}. They keep the link and key, but Worklane and agents can't read them until you add this {service} again; then they work as before.",
+                "{n} cards have items from this {service}. They keep the link and key, but Worklane and agents can't read them until you add this {service} again; then they work as before.",
                 { service },
               )
             : t("No card has items from this {service}.", { service })}

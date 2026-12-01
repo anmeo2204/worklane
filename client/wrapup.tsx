@@ -108,7 +108,7 @@ export function WrapupModal({
           </Label>
           {prompt && (
             <Label muted size={font.sm}>
-              {t("To skip this question, turn on Auto wrap up in Flowly settings.")}</Label>
+              {t("To skip this question, turn on Auto wrap up in Worklane settings.")}</Label>
           )}
           {check.isPending ? (
             <Label muted>{t("Checking…")}</Label>

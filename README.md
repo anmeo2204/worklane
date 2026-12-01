@@ -1,17 +1,10 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo/flowly-lockup-dark.svg">
-    <img src="docs/brand/logo/flowly-lockup-light.svg" alt="Flowly" height="96">
-  </picture>
-</p>
+# Worklane
 
-**Flowly** — the agent-native workflow for Paseo.
-
-**English** · [简体中文](README.zh-CN.md)
+A local fork of [Flowly](https://github.com/JasprW/flowly) by Bofan Wang, under the MIT license.
 
 **A Paseo plugin that turns agent sessions into a workflow that runs itself, with a kanban board as its face.** You hand out work, make the calls, and review. Progress, reminders, summaries, follow-up ideas and daily stats are kept up to date by the board.
 
-> Plugin ID `flowly` · requires Paseo `>=0.15.0` · runs on desktop, tablet and phone clients.
+> Plugin ID `worklane` · requires Paseo `>=0.15.0` · runs on desktop, tablet and phone clients.
 
 ![Board: cards move across Design, Development, Test and In review as agents work](docs/promo/screenshots/01-board-auto-status.png)
 
@@ -22,15 +15,15 @@
 
 </details>
 
-## Install
+## Install locally
 
 ```sh
-paseo plugin add jasprw/flowly
+npm ci --legacy-peer-deps
+npm run typecheck
+paseo plugin install "$PWD" --id worklane
 ```
 
-This installs the version reviewed in the [Paseo plugin registry](https://paseo.sh/plugins). The package is also on npm as [`paseo-flowly`](https://www.npmjs.com/package/paseo-flowly) (`paseo plugin add npm:paseo-flowly`). To install the latest `main` straight from Git instead, use `paseo plugin add git:JasprW/flowly`.
-
-Open **Flowly** from Paseo's sidebar. The daemon needs the `paseo` CLI on its path to register a new native project.
+Open **Worklane** from the Paseo sidebar. Worklane starts with a fresh board under `~/.paseo/plugin-data/worklane/`. To review upstream changes, run `git fetch upstream` and inspect `git log HEAD..upstream/main` before integrating them.
 
 ## Highlights
 
@@ -42,11 +35,11 @@ Turn it off globally (*Settings → Workflow → Moving cards*) or per project.
 
 ### 2. Needs-you reminders
 
-When an agent needs a decision it asks one clear question and stops. The card lights up **Needs you**, the **Attention** dropdown and the sidebar badge count it, and **Reply** jumps straight to that session. Approvals and errors are surfaced the same way. Not ready to decide? **Dismiss** a card from Attention: the count drops, the card keeps its signals, and it comes back as soon as something new happens. Questions an agent asks with its ask-user tool, and approvals, can be answered right on the card's detail page or in the Flowly session.
+When an agent needs a decision it asks one clear question and stops. The card lights up **Needs you**, the **Attention** dropdown and the sidebar badge count it, and **Reply** jumps straight to that session. Approvals and errors are surfaced the same way. Not ready to decide? **Dismiss** a card from Attention: the count drops, the card keeps its signals, and it comes back as soon as something new happens. Questions an agent asks with its ask-user tool, and approvals, can be answered right on the card's detail page or in the Worklane session.
 
 When a turn ends, the agent can leave its **suggested next steps** ("Verify with Luna", "Commit and push") above the session's message box. Tapping one only fills the box; you edit it or send it yourself. In Paseo's native session view, Progress and Next moves stay in the timeline; on Paseo 0.16, tapping a timeline suggestion fills and focuses the matching message box on desktop and phone. Once the work is committed and pushed, an agent can also offer **Move to Done**: that one doesn't fill the box, tapping it moves the card (Done stays your decision). They disappear once your next message starts a new turn.
 
-The same features follow a Flowly session into **Paseo's own session view**: each progress summary appears as a **Progress** row in the conversation, the suggested next steps appear as a card under the agent's last reply: tapping one fills in Paseo's message box on web and desktop, and on phones with Paseo 0.16 (or copies it; you choose in Settings → AI features), and nothing is sent until you send it. An **Ideas** chip next to Paseo's message box lets you continue an idea in this session, start a new task from it, or dismiss it. Optionally (off by default; Settings → AI features), sessions Flowly does not manage get the same progress row, next steps and ideas, kept with the session rather than in a project; their ideas can continue there or start in a new session or workspace.
+The same features follow a Worklane session into **Paseo's own session view**: each progress summary appears as a **Progress** row in the conversation, the suggested next steps appear as a card under the agent's last reply: tapping one fills in Paseo's message box on web and desktop, and on phones with Paseo 0.16 (or copies it; you choose in Settings → AI features), and nothing is sent until you send it. An **Ideas** chip next to Paseo's message box lets you continue an idea in this session, start a new task from it, or dismiss it. Optionally (off by default; Settings → AI features), sessions Worklane does not manage get the same progress row, next steps and ideas, kept with the session rather than in a project; their ideas can continue there or start in a new session or workspace.
 
 ![Suggested next steps above the message box: Verify with Luna, Commit and push, Add 429 tests](docs/promo/screenshots/06-next-moves.png)
 
@@ -58,9 +51,9 @@ After every completed turn a cheap model (Haiku 5.5 by default, configurable) up
 
 ![Card summary: state, target, recap and next step](docs/promo/screenshots/03-card-summary.png)
 
-Agents also keep a **Workpad** on the card: the acceptance list they write before they start (ticked as they meet each item; you can tick them too), what the card was sent back for, the latest review and their plan from their own todo list. The card shows **Acceptance 3/5**. Before they start, agents set the card's type and tags and write the acceptance list; until they do, every Flowly tool result reminds them, and delivering without them needs a note. Turn the acceptance list off per project with *Card workpad* in the project settings.
+Agents also keep a **Workpad** on the card: the acceptance list they write before they start (ticked as they meet each item; you can tick them too), what the card was sent back for, the latest review and their plan from their own todo list. The card shows **Acceptance 3/5**. Before they start, agents set the card's type and tags and write the acceptance list; until they do, every Worklane tool result reminds them, and delivering without them needs a note. Turn the acceptance list off per project with *Card workpad* in the project settings.
 
-**Auto review** (on for new projects; turn it on for an existing one in its settings or from What's new): when an agent delivers a card to In review, Flowly checks it before it reaches you. It runs the project's check commands (found in the repository, for example `npm test`; a newly found one only reports during its first three reviews), then a separate reviewer judges whether the change does what you asked on the card and in its sessions and whether it meets the project's guidelines. A failure sends the card back to the stage it came from with what fell short, in your own words; after the rework limit the card goes to Blocked. The card shows **Checked** or **Sent back**, and a strip under it follows the review while it runs. Checked does not mean right: Done is still your call. Each review uses tokens.
+**Auto review** (on for new projects; turn it on for an existing one in its settings or from What's new): when an agent delivers a card to In review, Worklane checks it before it reaches you. It runs the project's check commands (found in the repository, for example `npm test`; a newly found one only reports during its first three reviews), then a separate reviewer judges whether the change does what you asked on the card and in its sessions and whether it meets the project's guidelines. A failure sends the card back to the stage it came from with what fell short, in your own words; after the rework limit the card goes to Blocked. The card shows **Checked** or **Sent back**, and a strip under it follows the review while it runs. Checked does not mean right: Done is still your call. Each review uses tokens.
 
 ### 4. Follow-up ideas
 
@@ -69,7 +62,7 @@ Work an agent discovers along the way (a bug it tripped over, a limitation, the 
 ![Ideas inbox with source cards](docs/promo/screenshots/04-ideas-inbox.png)
 ![Good idea: start a new task, continue in the session, or use a new session](docs/promo/screenshots/04b-good-idea-two-paths.png)
 
-**Guardrails** (`G`) are what the project checks, grown from the cards you send back. When you send a card back, Flowly notes what was wrong on that card; when a second card goes back for the same thing, it becomes a project guideline, checked on every later delivery it applies to. Each guideline shows your words, how often it caught, missed or misfired, and the kinds of change it applies to; one that keeps misfiring or never catches anything retires by itself, and comes back if the problem does. Next to them are the project's check commands. You can edit, pause, archive or delete any of it, and turn guardrails off per project.
+**Guardrails** (`G`) are what the project checks, grown from the cards you send back. When you send a card back, Worklane notes what was wrong on that card; when a second card goes back for the same thing, it becomes a project guideline, checked on every later delivery it applies to. Each guideline shows your words, how often it caught, missed or misfired, and the kinds of change it applies to; one that keeps misfiring or never catches anything retires by itself, and comes back if the problem does. Next to them are the project's check commands. You can edit, pause, archive or delete any of it, and turn guardrails off per project.
 
 **Memory** (`M`) holds the project's decisions, pitfalls, conventions and contacts that agents save with `flowly_remember` or that the review of a finished card finds, and the ones you add. Memory takes effect at once in new sessions' first instructions (agents look up the rest with `flowly_recall`). Filter by kind, sort by newest or most used, switch between a list and a grid, pin, edit, archive, or copy one as an `AGENTS.md` rule. Guardrails and memory are stored on your machine, never in the repository.
 
@@ -79,9 +72,9 @@ Work an agent discovers along the way (a bug it tripped over, a limitation, the 
 
 Each card has an **Artifacts** list: the documents, links and deliverables it worked from (inputs) and produced (outputs). Agents register them through the board tools as they work; you add, edit or remove your own from the card. Only references are stored; files stay where they are and open in a read-only preview. Every entry shows whether you or an agent added it, and agents can't remove the ones you added.
 
-**Images in the description**: on the web, paste or drop screenshots and mockups into a card's description (New task or Edit task, up to 8). They show as thumbnails under the description; tap one to view it full size or remove it, on phones too. Flowly keeps a copy with the board, and every session of the card is told where to find them, so agents look at them along with the text.
+**Images in the description**: on the web, paste or drop screenshots and mockups into a card's description (New task or Edit task, up to 8). They show as thumbnails under the description; tap one to view it full size or remove it, on phones too. Worklane keeps a copy with the board, and every session of the card is told where to find them, so agents look at them along with the text.
 
-**Tickets, docs and pull requests** can be inputs too: Jira tickets, Confluence pages, GitHub or GitLab issues, pull requests and merge requests, Azure DevOps work items, Shortcut stories and epics, and Linear issues. Connect a service in Settings → Connections (self-hosted or cloud, with a personal access or API token), then start a card with **From Jira / From GitLab / From Shortcut / From Linear / …** or add an item from the one **+** in a card's Artifacts. The picker lists your recent items (assigned to you, awaiting your review, or pages you edited) and searches by key, link, number or title words; GitHub and GitLab search the project's own repositories first, found from its git remotes. Agents read the item with `flowly_read_external` (description or page content, comments, for pull/merge requests the branches, head commit and changed file names, and for a Shortcut epic its list of stories) and see when it changes. Flowly only reads: it never comments, approves, merges or changes anything, and an item's status never moves a card. Tokens stay on the daemon machine.
+**Tickets, docs and pull requests** can be inputs too: Jira tickets, Confluence pages, GitHub or GitLab issues, pull requests and merge requests, Azure DevOps work items, Shortcut stories and epics, and Linear issues. Connect a service in Settings → Connections (self-hosted or cloud, with a personal access or API token), then start a card with **From Jira / From GitLab / From Shortcut / From Linear / …** or add an item from the one **+** in a card's Artifacts. The picker lists your recent items (assigned to you, awaiting your review, or pages you edited) and searches by key, link, number or title words; GitHub and GitLab search the project's own repositories first, found from its git remotes. Agents read the item with `flowly_read_external` (description or page content, comments, for pull/merge requests the branches, head commit and changed file names, and for a Shortcut epic its list of stories) and see when it changes. Worklane only reads: it never comments, approves, merges or changes anything, and an item's status never moves a card. Tokens stay on the daemon machine.
 
 Once an agent understands the work it fills in the card's metadata itself. It sets the **task type** (feature, bugfix, research, refactor, docs, chore) when the card has none, never overriding one you chose. It also adds **tags** for the modules and directions the card touches (`drawer`, `performance`, `a11y`), separate from the fixed task type. Agents reuse the project's existing tags rather than inventing synonyms; you add or remove tags in the card or the form. Filter the board by tag, or search `#tag` (`#module/` matches a prefix). Agents can't remove tags you added.
 
@@ -99,11 +92,11 @@ Insights shows a year of the project's activity, GitHub style: one square per da
 </details>
 
 
-**Skills** (on by default, turn it off in the welcome tour or Settings → AI features): every week a model you choose reads the project's cards (summaries, acceptance criteria, your own corrections), the project's notes and guidelines and the redacted shell commands agents ran, and drafts complete skills, a procedure agents did differently each time (shipping through a pull request and waiting for review) or what several cards of one kind taught (plugin performance). **Add to project** writes `.agents/skills/<name>/SKILL.md` (read by Codex) and links it from `.claude/skills/<name>` (read by Claude Code); nothing is committed for you. Later runs propose updates to the skills Flowly added, shown as a diff. The same run still suggests `paseo.json` scripts, worktree setup, repo tools and AGENTS.md rules; each becomes a card with one click. Each run replaces the drafts nobody acted on; quiet weeks are skipped without calling the model, and the first scheduled run waits one full period. Agents see the project's `paseo.json` scripts in their task context.
+**Skills** (on by default, turn it off in the welcome tour or Settings → AI features): every week a model you choose reads the project's cards (summaries, acceptance criteria, your own corrections), the project's notes and guidelines and the redacted shell commands agents ran, and drafts complete skills, a procedure agents did differently each time (shipping through a pull request and waiting for review) or what several cards of one kind taught (plugin performance). **Add to project** writes `.agents/skills/<name>/SKILL.md` (read by Codex) and links it from `.claude/skills/<name>` (read by Claude Code); nothing is committed for you. Later runs propose updates to the skills Worklane added, shown as a diff. The same run still suggests `paseo.json` scripts, worktree setup, repo tools and AGENTS.md rules; each becomes a card with one click. Each run replaces the drafts nobody acted on; quiet weeks are skipped without calling the model, and the first scheduled run waits one full period. Agents see the project's `paseo.json` scripts in their task context.
 
 ## Languages
 
-The interface follows your device language, or pick one in **Flowly settings → Language**: English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch, Português (Brasil) and Русский. Agent instructions, daemon error details and the text agents and summaries write are not translated. AI-written text (summaries, the daily digest, Workflow insights, suggested next steps and ideas) has its own language, **Flowly settings → AI features → AI output language**; it follows the interface language until you pick one.
+The interface follows your device language, or pick one in **Worklane settings → Language**: English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch, Português (Brasil) and Русский. Agent instructions, daemon error details and the text agents and summaries write are not translated. AI-written text (summaries, the daily digest, Workflow insights, suggested next steps and ideas) has its own language, **Worklane settings → AI features → AI output language**; it follows the interface language until you pick one.
 
 | 日本語 | Deutsch |
 | --- | --- |
@@ -111,7 +104,7 @@ The interface follows your device language, or pick one in **Flowly settings →
 
 ## Quick start
 
-The first time you open Flowly, a short welcome tour explains projects, cards and sessions and sets the basics: interface and AI output language, the progress model, whether progress, next steps and ideas also apply to sessions outside Flowly (on by default; each of their turns then runs the summary model once), and whether Guardrails and Insights are on. Closing it also turns on *Auto wrap up* unless you already chose. Skip keeps the defaults. Change any of it later from the gear at the bottom left.
+The first time you open Worklane, a short welcome tour explains projects, cards and sessions and sets the basics: interface and AI output language, the progress model, whether progress, next steps and ideas also apply to sessions outside Worklane (on by default; each of their turns then runs the summary model once), and whether Guardrails and Insights are on. Closing it also turns on *Auto wrap up* unless you already chose. Skip keeps the defaults. Change any of it later from the gear at the bottom left.
 
 1. **New project**: pick a directory (or several repositories) to register as a native Paseo project.
 2. **New task**: describe the work; optionally start an agent together with the card.
@@ -135,22 +128,22 @@ Summary models are an ordered fallback list in Settings → Models: add models a
 
 ### Data and safety
 
-Board data is stored on the daemon machine in `~/.paseo/plugin-data/flowly/` (`PASEO_HOME` selects the daemon home): in a local SQLite database, `flowly.sqlite`, where Paseo supports it, otherwise in `board.json`. *Settings → Storage* shows where it is, keeps a daily backup (the last 7), restores one, and exports the board to JSON. Writes are serialized and atomic, stale edits are rejected, and invalid files are preserved rather than reset. Removing or permanently deleting a project or card writes a backup to `removed/` first. Archiving plugin records never deletes Paseo resources or directories. The tool service listens on loopback with private per-session credentials.
+Board data is stored on the daemon machine in `~/.paseo/plugin-data/worklane/` (`PASEO_HOME` selects the daemon home): in a local SQLite database, `flowly.sqlite`, where Paseo supports it, otherwise in `board.json`. *Settings → Storage* shows where it is, keeps a daily backup (the last 7), restores one, and exports the board to JSON. Writes are serialized and atomic, stale edits are rejected, and invalid files are preserved rather than reset. Removing or permanently deleting a project or card writes a backup to `removed/` first. Archiving plugin records never deletes Paseo resources or directories. The tool service listens on loopback with private per-session credentials.
 
 ### Telemetry
 
-Once a day the daemon sends anonymous usage data to PostHog (US): the Flowly, Paseo and Node versions, the OS, the interface language, which features are switched on, rough project and card counts, and how many cards, agent turns, deliveries, next moves, ideas and memories there were since the last one, with the models used. When Flowly's daemon hits an error it also sends the error's type and code (for a failed Paseo request, the request's name) and where in Flowly's own code it happened (file and line), at most once a day per kind. It never sends error messages, titles, descriptions, chat messages, your paths (only file paths inside Flowly), repository names or IDs of your projects, cards or sessions, and no IP-based location. Turn it off in Settings → General → *Send anonymous usage data*, or set `DO_NOT_TRACK=1` (or `FLOWLY_TELEMETRY=0`) for the Paseo daemon. Exactly what is sent: [`server/telemetry.ts`](server/telemetry.ts) and [docs/TELEMETRY-SPEC.md](docs/TELEMETRY-SPEC.md).
+Worklane does not send usage or error telemetry to upstream.
 
 ## Development
 
 To run from a checkout (for development):
 
 ```sh
-git clone https://github.com/JasprW/flowly.git && cd flowly
-npm install
-paseo plugin install "$PWD" --id flowly
-paseo plugin reload flowly   # after later changes
-paseo plugin logs flowly
+npm ci --legacy-peer-deps
+npm run typecheck
+paseo plugin install "$PWD" --id worklane
+paseo plugin reload worklane   # after later changes
+paseo plugin logs worklane
 ```
 
 ```sh
@@ -158,7 +151,7 @@ npm run typecheck
 npm test
 ```
 
-GitHub Actions checks every PR and main push (Node 22/24, types, tests and a real package install). `make release VERSION=x.y.z` checks an already merged version and pushes an annotated tag; the tag workflow publishes the tested tarball to npm using OIDC and creates a GitHub Release. `DRY_RUN=1` previews local release steps. See [CI/CD setup and recovery](docs/CI-CD.md).
+The upstream release workflow is documented in [CI/CD setup and recovery](docs/CI-CD.md). This local fork has no publication destination.
 
 To add or change text, wrap it in `t()` / `tn()` and add the translation to every file in [`shared/i18n/`](shared/i18n/); `npm test` lists what is missing. See [`docs/I18N-SPEC.md`](docs/I18N-SPEC.md).
 
@@ -170,4 +163,4 @@ Root code is limited to `index.client.tsx` and `index.server.ts`; everything els
 
 The separately installed `paseo-kanban` plugin is a different plugin and is never overwritten.
 
-On Paseo 0.16, Flowly mirrors card IDs into local workspace/session metadata and refreshes boards, Guardrails/Memory pages and their overview counts from change notifications, with polling fallback on older hosts or subscription errors.
+On Paseo 0.16, Worklane mirrors card IDs into local workspace/session metadata and refreshes boards, Guardrails/Memory pages and their overview counts from change notifications, with polling fallback on older hosts or subscription errors.

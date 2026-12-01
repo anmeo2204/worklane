@@ -33,7 +33,7 @@ try {
   run('tar', ['-xzf', join(output, packed.filename), '-C', fixture]);
   const cwd = join(fixture, 'package');
   const manifest = json(join(cwd, 'paseo-plugin.json'));
-  assert.equal(manifest.id, 'flowly');
+  assert.equal(manifest.id, 'worklane');
   assert(manifest.requirements?.paseo && Array.isArray(manifest.build) && manifest.build.length);
   for (const [command, ...args] of manifest.build) run(command, args, { cwd });
   run('npm', ['ls', '--omit=dev', '--depth=0'], { cwd });

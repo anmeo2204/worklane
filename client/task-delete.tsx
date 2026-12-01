@@ -87,7 +87,7 @@ export function DeleteTaskDialog({
         <Theme.Provider value={theme}>
           <View style={{ gap: 12 }}>
             <Label>
-              {t("The card, its activity and progress summaries leave Flowly and cannot be restored from the board. A copy of the removed records is kept in the plugin's data folder.")}</Label>
+              {t("The card, its activity and progress summaries leave Worklane and cannot be restored from the board. A copy of the removed records is kept in the plugin's data folder.")}</Label>
             {check.isPending ? (
               <Label muted>{t("Checking its Paseo sessions…")}</Label>
             ) : check.error ? (
@@ -118,7 +118,7 @@ export function DeleteTaskDialog({
                 </View>
                 {!auto && (
                   <Label muted size={font.sm}>
-                    {t("To archive without asking, turn on Auto archive on delete in Flowly settings.")}</Label>
+                    {t("To archive without asking, turn on Auto archive on delete in Worklane settings.")}</Label>
                 )}
               </>
             ) : (

@@ -49,7 +49,7 @@ TrackedModal.Content = function Content(props: ModalContentProps) {
   const gap = (StyleSheet.flatten(props.contentContainerStyle) as ViewStyle | undefined)?.gap;
   return (
     <HostModal.Content {...props}>
-      {/* Native sheets reparent both header and body outside Flowly's context tree. */}
+      {/* Native sheets reparent both header and body outside Worklane's context tree. */}
       <Theme.Provider value={theme}>
         <OpenContext.Provider value={open}>
           <MotionBridge reduced={reduced}>

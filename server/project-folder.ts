@@ -9,8 +9,8 @@ import type { SummaryEntry } from "../shared/summary";
 import { summaryEntrySchema } from "../shared/summary";
 import { logFailure, userEnvironmentError } from "./error-report";
 
-/** Per-project copy of the board in `<root>/.flowly/` (PROJECT-FOLDER-SPEC). */
-export const FOLDER = ".flowly";
+/** Per-project copy of the board in `<root>/.worklane/` (PROJECT-FOLDER-SPEC). */
+export const FOLDER = ".worklane";
 export const FILE = "project.json";
 export const folderOf = (root: string) => join(root, FOLDER);
 export const snapshotPath = (root: string) => join(root, FOLDER, FILE);
@@ -229,7 +229,7 @@ export class ProjectFolders {
   }
 }
 
-/** Creates `.flowly/` with a `*` .gitignore the first time only; refuses a symlinked folder. */
+/** Creates `.worklane/` with a `*` .gitignore the first time only; refuses a symlinked folder. */
 async function prepareFolder(root: string) {
   const folder = folderOf(root);
   const info = await lstat(folder).catch((e: NodeJS.ErrnoException) => {

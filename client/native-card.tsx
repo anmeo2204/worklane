@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { AiMark, Label, font, space } from "./ui";
 
 /**
- * The small heading above a Flowly card in Paseo's own timeline (NATIVE-SESSION-SPEC §5.3, §6.3): the AI mark and the
+ * The small heading above a Worklane card in Paseo's own timeline (NATIVE-SESSION-SPEC §5.3, §6.3): the AI mark and the
  * title, muted. `trailing` (the Next steps card's hide button) sits at the right end; its negative margin keeps the
  * row as high as the title, so both cards keep the same gap between heading and card.
  */

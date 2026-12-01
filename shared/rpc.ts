@@ -192,7 +192,7 @@ export const removeProjectCheck = defineRpc({
     runningSessions: z.number().int(),
   }),
 });
-/** A project saved in a folder's `.flowly/` (PROJECT-FOLDER-SPEC §3). */
+/** A project saved in a folder's `.worklane/` (PROJECT-FOLDER-SPEC §3). */
 export const restoreProjectCheck = defineRpc({
   name: "projects.restore-check",
   input: z.object({ path: z.string().min(1).max(4096) }),

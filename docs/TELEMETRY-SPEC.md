@@ -1,5 +1,7 @@
 # 匿名使用数据（遥测）
 
+Worklane disables the upstream client by supplying no analytics destination and omits the usage-data controls. The rest of this document describes upstream Flowly. See [Worklane fork](WORKLANE-SPEC.md).
+
 Status: **已实现，待随 1.7.0 发布**（2026-10-26，卡片“遥测建设”；实现：`server/telemetry.ts`）。`POSTHOG_KEY` 已于 2026-10-26 填入 PostHog US 项目的 project token；常量为空时不发送。用户决定：使用 PostHog Cloud（最初定为 EU 区；2026-10-26 维护者的项目建在 US 区，用户决定改用 US 入口）；由 daemon 直接调用 capture HTTP API，不引入 SDK；每天发送一次心跳；字段按白名单；默认开启、可以关闭；遵守 `DO_NOT_TRACK`。2026-10-26 补充决定：
 
 - 用户被告知之前就可以发送，关闭之后不再发送；

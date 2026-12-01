@@ -22,8 +22,6 @@ import {
   modelSettingsValues,
   statusSettings,
   statusSettingsValues,
-  telemetrySettings,
-  telemetrySettingsValues,
   wrapupSettings,
   wrapupSettingsValues,
 } from "../shared/settings";
@@ -45,7 +43,7 @@ import * as rpc from "../shared/rpc";
 import { localZone } from "./queries";
 import { INTERVALS, WORKFLOW_AUTO_MODELS, usageIn, workflowInsightsSettings, workflowSettingsValues } from "../shared/workflow-insights";
 
-/** A Flowly AI run's estimated size and price (shared/ai-cost.ts): with a price for Claude models, tokens only otherwise. */
+/** A Worklane AI run's estimated size and price (shared/ai-cost.ts): with a price for Claude models, tokens only otherwise. */
 const costTexts: Record<AiRun, readonly [string, string]> = {
   progress: [msg("About {tokens} tokens per agent turn: {cost} with {model} at API prices, {hundred} for 100 turns."), msg("About {tokens} tokens per agent turn.")],
   outside: [msg("About {tokens} tokens per agent turn: {cost} with {model} at API prices, {hundred} for 100 turns."), msg("About {tokens} tokens per agent turn.")],
@@ -101,27 +99,7 @@ export function GeneralPage({ onTour, onShortcuts, onWhatsNew }: { onTour(): voi
           trailing={<ChevronRight />}
         />
       </SettingsGroup>
-      <UsageDataGroup />
     </SettingsPage>
-  );
-}
-
-/** Anonymous daily usage data (TELEMETRY-SPEC §5): Settings → General and the tour's last page. */
-export function UsageDataGroup({ bare = false }: { bare?: boolean }) {
-  const telemetry = useStored(useSettings(telemetrySettings), telemetrySettingsValues);
-  const readStatus = useRpc(rpc.telemetryStatus);
-  const status = useQuery({ queryKey: ["flowly", "telemetry-status"], queryFn: () => readStatus({}), staleTime: Infinity });
-  const forced = status.data?.forcedOff === true;
-  return (
-    <SettingsGroup title={bare ? undefined : t("Usage data")}>
-      <SettingSwitch
-        title={t("Send anonymous usage data")}
-        detail={forced ? t("Turned off by DO_NOT_TRACK on this computer.") : t("Once a day: versions, which features are on and usage counts. On errors: where in Flowly's code. Never your content, paths or code.")}
-        value={!forced && (telemetry.values?.enabled ?? true)}
-        disabled={forced || telemetry.busy}
-        onChange={(enabled) => telemetry.save({ enabled })}
-      />
-    </SettingsGroup>
   );
 }
 
@@ -444,8 +422,8 @@ export function AiPage() {
           onChange={(next) => native.save({ nextMoveTap: next === "copy" ? "copy" : "fill" })}
         />
         <SettingSwitch
-          title={t("Sessions outside Flowly")}
-          detail={`${t("Also give sessions Flowly does not manage a progress row, suggested next steps and ideas. After each completed turn, the summary model reads the recent conversation (sent to that model's provider) in a short child session that is archived right after.")} ${aiCostText("outside", summaryModelOf(summary.values))}`}
+          title={t("Sessions outside Worklane")}
+          detail={`${t("Also give sessions Worklane does not manage a progress row, suggested next steps and ideas. After each completed turn, the summary model reads the recent conversation (sent to that model's provider) in a short child session that is archived right after.")} ${aiCostText("outside", summaryModelOf(summary.values))}`}
           value={native.values?.outside ?? false}
           disabled={native.busy}
           onChange={(outside) => native.save({ outside })}
@@ -493,7 +471,7 @@ export function MemoryFeatureGroup({ bare = false }: { bare?: boolean }) {
     >
       <SettingSwitch
         title={t("Guardrails")}
-        detail={t("Flowly remembers what you send cards back for and checks the next cards for it. Learning uses a few tokens per card.")}
+        detail={t("Worklane remembers what you send cards back for and checks the next cards for it. Learning uses a few tokens per card.")}
         value={on}
         disabled={features.busy}
         onChange={(memory) => features.save({ memory })}

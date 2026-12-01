@@ -7,7 +7,7 @@ import { nativeSessionSettings, nativeSessionSettingsValues, wrapupSettings, wra
 import { FlowlyMark } from "./brand-icons";
 import { Enter, MotionReveal, motionDuration, useMotionValue } from "./motion";
 import { firstRunOutside, firstRunWrapup, outsidePatch, outsideShown, stepPage, tourKey, welcomePageCount, type OutsideChoice } from "./onboarding-logic";
-import { AiLanguageRow, InsightsFeatureGroup, InterfaceLanguageRow, MemoryFeatureGroup, SummaryModelGroup, UsageDataGroup, aiCostText, summaryModelOf } from "./settings-pages";
+import { AiLanguageRow, InsightsFeatureGroup, InterfaceLanguageRow, MemoryFeatureGroup, SummaryModelGroup, aiCostText, summaryModelOf } from "./settings-pages";
 import { summarySettings, summarySettingsValues } from "../shared/summary";
 import { SettingSwitch, SettingsGroup } from "./settings-ui";
 import { useStored } from "./stored-settings";
@@ -25,7 +25,7 @@ const objects = [
 ] as const;
 
 /*
- * The welcome tour (ONBOARDING-SETUP-SPEC §3): a window of its own, wide enough for Flowly's real
+ * The welcome tour (ONBOARDING-SETUP-SPEC §3): a window of its own, wide enough for Worklane's real
  * components with sample data: live demos on the first two pages (client/tour-demos.tsx), still
  * samples after. One text scale: title lg bold · heading base bold · body md · caption sm muted.
  */
@@ -91,7 +91,7 @@ function HowPage() {
   const { colors } = useTheme();
   return (
     <View style={{ gap: space[5] }}>
-      <PageTitle title={t("How Flowly works")} detail={t("Everything on the board is a real Paseo object, so you can always open it in Paseo.")} />
+      <PageTitle title={t("How Worklane works")} detail={t("Everything on the board is a real Paseo object, so you can always open it in Paseo.")} />
       <SettingsGroup>
         <InterfaceLanguageRow />
       </SettingsGroup>
@@ -159,8 +159,8 @@ function BuiltInPage({ active, outside, onOutside }: { active: boolean; outside:
       <Legend title={t("Auto review")} text={t("Deliveries are checked before they reach you and go back to the agent when they fall short. Each review uses tokens; turn it off per project.")} />
       <SummaryModelGroup active={active} bare extra={<AiLanguageRow />} />
       <SettingsGroup
-        title={t("Also in sessions outside Flowly")}
-        description={`${t("After each turn in sessions Flowly doesn't manage, summary models read the recent conversation in priority order. If one fails, the same conversation is sent to the next model's provider.")} ${aiCostText("outside", summaryModelOf(summary.values))}`}
+        title={t("Also in sessions outside Worklane")}
+        description={`${t("After each turn in sessions Worklane doesn't manage, summary models read the recent conversation in priority order. If one fails, the same conversation is sent to the next model's provider.")} ${aiCostText("outside", summaryModelOf(summary.values))}`}
       >
         {part("progress", t("Progress"))}
         {part("nextMoves", t("Next steps"))}
@@ -180,7 +180,7 @@ function GuardrailsPage() {
       <Columns>
         {[
           <Legend key="s" title={t("You send it back")} text={t("Say what is wrong, as you would anyway.")} />,
-          <Legend key="l" title={t("Flowly learns")} text={t("The second card with the same problem makes it a project guideline.")} />,
+          <Legend key="l" title={t("Worklane learns")} text={t("The second card with the same problem makes it a project guideline.")} />,
           <Legend key="c" title={t("Later cards are checked")} text={t("Checked does not mean right: Done is still yours.")} />,
         ]}
       </Columns>
@@ -428,11 +428,11 @@ function MoreFeatures() {
     { icon: "PackageCheck", title: t("Auto wrap up"), text: t("Cards moved to Done or Cancelled have their sessions and workspace archived when nothing is left unsaved. Unwrap in the card brings them back.") },
     { icon: "Image", title: t("Images in descriptions"), text: t("Paste or drop images into a card's description on the web. Agents see them with the description; phones show them.") },
     { icon: "Package", title: t("Inputs and outputs"), text: t("Each card lists the files and links it worked from and delivered, added by agents or by you.") },
-    { icon: "Ticket", title: t("Tickets, docs and PRs as inputs"), text: t("Start a card from a Jira ticket, Confluence page, GitHub/GitLab issue or pull request, Azure DevOps work item, Shortcut story or epic, or Linear issue, or add one with the Artifacts +. Agents read it every turn; Flowly never changes it.") },
+    { icon: "Ticket", title: t("Tickets, docs and PRs as inputs"), text: t("Start a card from a Jira ticket, Confluence page, GitHub/GitLab issue or pull request, Azure DevOps work item, Shortcut story or epic, or Linear issue, or add one with the Artifacts +. Agents read it every turn; Worklane never changes it.") },
     { icon: "BookMarked", title: t("Memory"), text: t("Agents remember the project's decisions, pitfalls and conventions; new sessions see them. Open Memory to pin, edit or archive them.") },
     { icon: "Search", title: t("Search"), text: t("Search past cards, summaries, notes and deliverables.") },
     { icon: "Tags", title: t("Tags"), text: t("Tag cards by module or direction. Agents tag their own cards too; filter and search by #tag.") },
-    { icon: "FolderGit2", title: t("Saved with your project"), text: t("Each project's board is also kept in its folder (.flowly, ignored by git). Add the folder again to restore it.") },
+    { icon: "FolderGit2", title: t("Saved with your project"), text: t("Each project's board is also kept in its folder (.worklane, ignored by git). Add the folder again to restore it.") },
     { icon: "Database", title: t("Backups"), text: t("Settings → Storage shows where the board is kept and its daily backups, and can restore one or export the board to JSON.") },
   ];
   return (
@@ -480,7 +480,6 @@ function StartPage({ canCreate }: { canCreate: boolean }) {
         ))}
       </Panel>
       <MoreFeatures />
-      <UsageDataGroup bare />
       <Hint icon="Settings" text={t("Change any of this later in Settings, the gear at the bottom left. You can reopen this tour there or from the Command Center.")} />
     </View>
   );
@@ -559,7 +558,7 @@ type WebKeyEvent = {
 };
 
 /**
- * The welcome tour (ONBOARDING-SPEC, ONBOARDING-SETUP-SPEC): five pages that explain Flowly and
+ * The welcome tour (ONBOARDING-SPEC, ONBOARDING-SETUP-SPEC): five pages that explain Worklane and
  * set its basics, in a window of its own (the host Modal's width is fixed). Closing it any way
  * (Skip, Esc, the backdrop, finishing) calls `onClose`; `onCreate` runs after the final primary
  * button. Enter, → and ← page through it (§3.2). The tour never creates a Paseo or board resource.
@@ -584,7 +583,7 @@ export function WelcomeTour({
   useShortcutBlock(open);
   const native = useStored(useSettings(nativeSessionSettings), nativeSessionSettingsValues);
   const wrapup = useStored(useSettings(wrapupSettings), wrapupSettingsValues);
-  // First run: nothing outside Flowly changes until the tour closes (ONBOARDING-SETUP-SPEC §4).
+  // First run: nothing outside Worklane changes until the tour closes (ONBOARDING-SETUP-SPEC §4).
   const [draft, setDraft] = useState<OutsideChoice>(firstRunOutside);
   useEffect(() => {
     if (open) setDraft(firstRunOutside);
@@ -707,7 +706,7 @@ function TourWindow({
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], paddingLeft: space[5], paddingRight: space[3], minHeight: 56, borderBottomWidth: 1, borderBottomColor: colors.border }}>
           <FlowlyMark surface={theme.colors.surface0} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Label bold size={font.lg} selectable={false}>{t("Welcome to Flowly")}</Label>
+            <Label bold size={font.lg} selectable={false}>{t("Welcome to Worklane")}</Label>
           </View>
           <IconButton icon="X" label={t("Close")} onPress={onClose} />
         </View>

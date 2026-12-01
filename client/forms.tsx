@@ -102,7 +102,7 @@ export function ProjectForm({
     [pending, setPending] = useState(false),
     [error, setError] = useState(""),
     [startEmpty, setStartEmpty] = useState(false);
-  // A board saved in the chosen folder's .flowly can be restored (PROJECT-FOLDER-SPEC §3).
+  // A board saved in the chosen folder's .worklane can be restored (PROJECT-FOLDER-SPEC §3).
   const restorePath = useDebounced(!project && source !== "linked" ? primaryPath.trim() : "", 400);
   const saved = useQuery({
     queryKey: ["flowly", "restore-check", restorePath],
@@ -241,7 +241,7 @@ export function ProjectForm({
               <Notice tone={found.conflict ? "warning" : "info"}>
                 {found.conflict === "invalid"
                   ? t("The project file in this folder is invalid; it was left unchanged. A new, empty project can still be created here.")
-                  : tn(found.cards, "This folder has a saved Flowly project: {title}, {n} card, saved {time}.", "This folder has a saved Flowly project: {title}, {n} cards, saved {time}.", { title: found.title, time: relativeTime(found.savedAt) })}
+                  : tn(found.cards, "This folder has a saved Worklane project: {title}, {n} card, saved {time}.", "This folder has a saved Worklane project: {title}, {n} cards, saved {time}.", { title: found.title, time: relativeTime(found.savedAt) })}
                 {found.conflict === "on-board" ? ` ${t("It is already on the board.")}` : ""}
                 {restoring && found.unbound
                   ? ` ${tn(found.unbound, "{n} card uses a workspace already on the board; it is restored without one.", "{n} cards use workspaces already on the board; they are restored without one.")}`
@@ -286,7 +286,7 @@ export function ProjectForm({
                 <Notice tone="warning">{t("The board could not be saved in {path}: {message}", { path: folder.data.path, message: folder.data.error })}</Notice>
               ) : (
                 <Label muted size={font.sm}>
-                  {folder.data.savedAt ? t("{path}, saved {time}. Git ignores it unless you change .flowly/.gitignore.", { path: folder.data.path, time: relativeTime(folder.data.savedAt) }) : folder.data.path}
+                  {folder.data.savedAt ? t("{path}, saved {time}. Git ignores it unless you change .worklane/.gitignore.", { path: folder.data.path, time: relativeTime(folder.data.savedAt) }) : folder.data.path}
                 </Label>
               )}
             </View>

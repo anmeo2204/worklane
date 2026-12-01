@@ -92,7 +92,7 @@ export function SettingsFab({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t("Flowly settings")}
+        accessibilityLabel={t("Worklane settings")}
         accessibilityState={{ expanded: open }}
         onPress={onPress}
         onPressIn={() => setPressed(true)}
@@ -236,7 +236,7 @@ function SettingsPanes({ open, initial, onTour, onShortcuts, onWhatsNew, fill = 
   );
 }
 
-/** Flowly settings, in two columns: sections on the left (language and guide, card workflow, AI summaries, ideas), their settings on the right. */
+/** Worklane settings, in two columns: sections on the left (language and guide, card workflow, AI summaries, ideas), their settings on the right. */
 export function SettingsModal({ open, theme, ...windowProps }: SettingsWindowProps & { theme: PluginTheme }) {
   useShortcutBlock(open);
   // Phones: an overlay inside the board, so Paseo's own frame (status bar, tabs) stays; a host Modal would cover all of it.
@@ -274,7 +274,7 @@ function SettingsWindow({ open, section, onClose, ...actions }: SettingsWindowPr
       <View accessibilityViewIsModal style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, zIndex: 40, backgroundColor: colors.surface0 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: space[5], paddingRight: space[3], minHeight: 56, borderBottomWidth: 1, borderBottomColor: colors.border }}>
           <Label bold size={font.lg} selectable={false}>
-            {t("Flowly settings")}
+            {t("Worklane settings")}
           </Label>
           <IconButton icon="X" label={t("Close")} onPress={onClose} />
         </View>
@@ -304,7 +304,7 @@ function SettingsWindow({ open, section, onClose, ...actions }: SettingsWindowPr
       >
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: space[5], paddingRight: space[3], minHeight: 56, borderBottomWidth: 1, borderBottomColor: colors.border }}>
           <Label bold size={font.lg} selectable={false}>
-            {t("Flowly settings")}
+            {t("Worklane settings")}
           </Label>
           <IconButton icon="X" label={t("Close")} onPress={onClose} />
         </View>

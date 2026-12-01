@@ -12,11 +12,11 @@ import { boardKey } from "./queries";
 
 const statusKey = ["flowly", "storage-status"];
 const reasonText: Record<StorageReason, string> = {
-  exported: msg("The board is in board.json. You can install an earlier Flowly version, or move the board back to SQLite."),
+  exported: msg("The board is in board.json. You can install an earlier Worklane version, or move the board back to SQLite."),
   unsupported: msg("This Paseo cannot use SQLite, so the board stays in board.json."),
-  "migration-failed": msg("Moving the board to SQLite failed. It stays in board.json, and Flowly tries again at the next start."),
-  busy: msg("Another Flowly process is still using the data. Reload the plugin if this persists."),
-  diverged: msg("flowly.sqlite and a different board.json both exist. Flowly changed neither; move one of them aside."),
+  "migration-failed": msg("Moving the board to SQLite failed. It stays in board.json, and Worklane tries again at the next start."),
+  busy: msg("Another Worklane process is still using the data. Reload the plugin if this persists."),
+  diverged: msg("flowly.sqlite and a different board.json both exist. Worklane changed neither; move one of them aside."),
   missing: msg("flowly.sqlite is missing. Restore a backup below."),
   invalid: msg("The board database cannot be read. Restore a backup below."),
 };
@@ -70,7 +70,7 @@ export function StoragePage() {
         </Notice>
       )}
       {value && (value.backend !== "json" || value.backups.length > 0) && (
-        <SettingsGroup title={t("Backups")} description={t("Flowly backs up the board once a day and keeps the newest 7.")}>
+        <SettingsGroup title={t("Backups")} description={t("Worklane backs up the board once a day and keeps the newest 7.")}>
           {value.backend === "sqlite" && <SettingRow title={t("Back up now")} disabled={pending} onPress={() => void run(() => backup({}), t("Backed up"))} />}
           {value.backups.map((b) => (
             <SettingRow
@@ -113,7 +113,7 @@ export function StoragePage() {
       )}
       {confirming?.kind === "export" && (
         <View style={{ gap: space[2] }}>
-          <Notice tone="warning">{t("Flowly writes the board to board.json and stops using SQLite. Then you can install an earlier Flowly version, or move the board back here.")}</Notice>
+          <Notice tone="warning">{t("Worklane writes the board to board.json and stops using SQLite. Then you can install an earlier Worklane version, or move the board back here.")}</Notice>
           <Actions>
             <Button quiet disabled={pending} onPress={() => setConfirming(null)}>
               {t("Cancel")}

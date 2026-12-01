@@ -184,7 +184,7 @@ function PromoteDialog({ entry, ops, onClose }: { entry: GuardrailEntry; ops: Op
       <Modal.Content>
         <Theme.Provider value={theme}>
           <View style={{ gap: space[3] }}>
-            <Label>{t("Every session of this repository reads AGENTS.md, inside Flowly or not. Flowly does not edit repository files: copy the rule, paste it where it belongs, then stop injecting it here so it is not said twice.")}</Label>
+            <Label>{t("Every session of this repository reads AGENTS.md, inside Worklane or not. Worklane does not edit repository files: copy the rule, paste it where it belongs, then stop injecting it here so it is not said twice.")}</Label>
             <View style={{ padding: space[2], borderRadius: radius.md, backgroundColor: theme.colors.surface2 }}>
               <Label mono size={font.sm} selectable>{agentsRule({ title: entry.text, body: entry.body || "" })}</Label>
             </View>

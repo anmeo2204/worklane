@@ -162,8 +162,8 @@ const tipText: Record<TipId, (compact?: boolean) => string> = {
   "first-tag": () => t("Agents tag their cards by module and direction. Open a card and tap a tag to filter the board by it, or search #tag."),
   "next-move": () => t("When an agent finishes a turn, its suggested next steps sit above the message box. Tap one to fill it in; nothing is sent until you press Send. Some steps act on the card, like Move to Done."),
   "older-finished": () => t("Cards that finished a while ago fold under “Show older” at the bottom of Done and Cancelled. Settings → Workflow sets how long they stay."),
-  "first-ticket": () => t("A card has an item from a connected service as an input. Agents read it every turn and see when it changes. Flowly never changes it there, and its status doesn't move the card."),
-  "jira-connect": () => t("Work from Jira, Confluence, GitHub, GitLab, Azure DevOps, Shortcut or Linear: connect them in Settings → Connections, then start a card with From… or add items with the Artifacts +. Flowly only reads them."),
+  "first-ticket": () => t("A card has an item from a connected service as an input. Agents read it every turn and see when it changes. Worklane never changes it there, and its status doesn't move the card."),
+  "jira-connect": () => t("Work from Jira, Confluence, GitHub, GitLab, Azure DevOps, Shortcut or Linear: connect them in Settings → Connections, then start a card with From… or add items with the Artifacts +. Worklane only reads them."),
   connectors: () => t("The Artifacts + now adds Confluence pages and GitHub or GitLab issues and pull requests too, besides files, links and Jira tickets. Connect services in Settings → Connections."),
   "project-menu": () => t("Drag a project tab to reorder it. Right-click it for its settings, a new task, Insights, Ideas or Remove."),
   subagents: () => t("When a session starts subagents, a Subagents chip appears above its message box. Click it to see their status and open one in Paseo."),
@@ -184,7 +184,7 @@ const tipText: Record<TipId, (compact?: boolean) => string> = {
   "settings-entry": () => t("Turn features on or off and change settings here."),
   "review-needs-you": () => t("When a review finds something only you can do, the card stays in In review and Attention says what to do."),
   "auto-review": () => t("Open the card for review results; choose the review model and reasoning in Settings → Models."),
-  "first-guardrail": () => t("Flowly learned a check from a card you sent back. Open Guardrails to see what it checks now."),
+  "first-guardrail": () => t("Worklane learned a check from a card you sent back. Open Guardrails to see what it checks now."),
   "first-workpad": () => t("This card has a workpad: the agent's acceptance list. The card shows how many items are met; open it to tick items yourself and to see the latest review."),
 };
 
@@ -2316,7 +2316,7 @@ function BoardContent(
           <Modal.Content contentContainerStyle={{ padding: space[4], gap: space[3] }}>
             <Theme.Provider value={props.theme}>
               <Label muted size={font.md}>
-                {t("Board shortcuts work on desktop while focus is inside the board: click an empty part of the board or a card first. They pause while typing or while a dialog is open. From anywhere in Paseo, open the Command Center and search “Flowly”.")}</Label>
+                {t("Board shortcuts work on desktop while focus is inside the board: click an empty part of the board or a card first. They pause while typing or while a dialog is open. From anywhere in Paseo, open the Command Center and search “Worklane”.")}</Label>
               <View style={{ gap: space[1] }}>
                 {shortcutHelp.map((item) => (
                   <View

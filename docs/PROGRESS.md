@@ -1,5 +1,12 @@
 ## 2026-11-13 PR #103 table wrapping review
 
+## Worklane local fork — 2026-12-01
+
+- Contract: [WORKLANE-SPEC](WORKLANE-SPEC.md). Worklane has its own Paseo plugin ID, daemon storage and project snapshots. The upstream MIT notice and Git history are retained. No upstream telemetry destination is configured.
+- Passed: `npm run typecheck` exit 0; `npm test` exit 0 (1,649 passed, 6 skipped). Local Paseo 0.18.1 installation and `board.read` passed: Worklane has 0 projects and 0 cards, uses SQLite, and the old Flowly database is still present. Flowly's former registration was disabled.
+- Initial check failed in two linked-project tests that still set the legacy environment variable. Updated them, removed the test-created link fixtures and reran the full suite. Coverage also checks that the same project root's upstream snapshot is ignored.
+- Unrun: desktop/compact UI and MCP session delivery. The welcome tour already uses the new name and snapshot path. No new tip or telemetry fields.
+
 - Removed `wordBreak: "break-all"` from web table cells. `overflowWrap: "anywhere"` preserves normal word-boundary wrapping while allowing overlong identifiers and numbers to break within their columns. Contract updated in SESSION-UX-SPEC §8.
 - Verification results are recorded on PR #103. Desktop and physical-phone visual acceptance remain UNRUN.
 - Onboarding and telemetry need no changes for this existing table-rendering refinement.

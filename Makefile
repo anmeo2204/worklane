@@ -103,8 +103,8 @@ registry: ## Print how to update the Paseo registry listing (Git updates there a
 	@echo "  Source: https://github.com/JasprW/flowly   Commit: $$(git rev-parse HEAD)"
 
 install-local: ## Install this checkout as the local plugin (development)
-	paseo plugin install "$$PWD" --id flowly
+	paseo plugin install "$$PWD" --id worklane
 
 reload: ## Reload the local plugin after changes (typechecks first)
 	npm run typecheck
-	paseo plugin reload flowly
+	paseo plugin reload worklane

@@ -13,7 +13,7 @@ import { t } from "../shared/i18n";
 /**
  * A summary version as a timeline row (NATIVE-SESSION-SPEC §5.3): the drawer's
  * Progress card under a "Progress" heading, in Paseo's own timeline only
- * (Flowly's session view leaves it out; the sidebar has Progress).
+ * (Worklane's session view leaves it out; the sidebar has Progress).
  */
 export const SummaryRow = memo(function SummaryRow({ data, onOpenCard }: { data: SummaryRowData; onOpenCard?: () => void }) {
   return (
@@ -40,11 +40,11 @@ export const SummaryRow = memo(function SummaryRow({ data, onOpenCard }: { data:
 /** The renderer Paseo calls for `flowly-summary` rows in its own timeline. */
 export function NativeSummaryItem(props: PluginTimelineItemProps<SummaryRowData>) {
   const data = props.item.data;
-  // A session Flowly does not manage has no card to open (NATIVE-SESSION-SPEC §12.4).
+  // A session Worklane does not manage has no card to open (NATIVE-SESSION-SPEC §12.4).
   const cardLink = data.taskId && data.workspaceId ? { taskId: data.taskId, workspaceId: data.workspaceId } : null;
   return (
     <Theme.Provider value={props.theme}>
-      {/* Paseo renders this outside Flowly's tree: without it Show more / Show less would never animate. */}
+      {/* Paseo renders this outside Worklane's tree: without it Show more / Show less would never animate. */}
       <SharedMotionProvider>
         <View style={{ paddingVertical: space[1] }}>
           <SummaryRow data={data} onOpenCard={cardLink ? () => openCardFromRow(cardLink, props.agentId) : undefined} />

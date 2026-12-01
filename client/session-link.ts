@@ -67,7 +67,7 @@ export function parseSessionLink(
 /** projectId: the idea's project, so the board reads only its ideas; links from before it name none. */
 const ideaLinkSchema = z.object({ ideaId: id, projectId: id.optional(), requestId: id });
 export type IdeaLink = z.infer<typeof ideaLinkSchema>;
-/** "Start a new task" from the native Ideas chip: open Flowly's new-card form for this idea (NATIVE-SESSION-SPEC §7.3). */
+/** "Start a new task" from the native Ideas chip: open Worklane's new-card form for this idea (NATIVE-SESSION-SPEC §7.3). */
 export function parseIdeaLink(params?: PluginScreenParams): IdeaLink | null {
   if (!params || !("ideaId" in params)) return null;
   const result = ideaLinkSchema.safeParse(params);
@@ -100,7 +100,7 @@ export async function resolveCardDetailLink(paseo: PaseoApi, read: () => Promise
     step(t("Session lookup failed"), () => paseo.agents.ref(link.sessionId).refresh()),
   ]);
   if (detail.task.id !== link.taskId || detail.task.workspaceId !== link.workspaceId || detail.project.id !== detail.task.projectId)
-    throw new Error(t("This session's linked card is unavailable. Refresh the session chip or open Flowly."));
+    throw new Error(t("This session's linked card is unavailable. Refresh the session chip or open Worklane."));
   const actor = snapshot?.agent;
   if (!actor || actor.id !== link.sessionId || actor.workspaceId !== link.workspaceId)
     throw new Error(t("This session is unavailable or its workspace changed. Refresh the session chip."));
@@ -116,7 +116,7 @@ export const CHIPS_START_DELAY_MS = 2500;
 /** The Ideas chip's popovers (NATIVE-SESSION-SPEC §7, §12.5); passed in so this module stays free of UI code. */
 export type ChipPopovers = {
   ideas: ComponentType<PluginButtonContentProps>;
-  /** For a session Flowly does not manage; without it those sessions get no Ideas chip. */
+  /** For a session Worklane does not manage; without it those sessions get no Ideas chip. */
   outsideIdeas?: ComponentType<PluginButtonContentProps>;
 };
 
@@ -355,7 +355,7 @@ export function registerSessionChips(
     for (const agentId of chipStateIds()) if (!seen.has(agentId)) setChipState(agentId, null);
     for (const agentId of outsideStateIds()) if (!seenOutside.has(agentId)) setOutsideState(agentId, null);
   }
-  /** NATIVE-SESSION-SPEC §12: live, top-level sessions Flowly does not manage, when switched on. */
+  /** NATIVE-SESSION-SPEC §12: live, top-level sessions Worklane does not manage, when switched on. */
   function syncOutside(agents: readonly PaseoAgent[]) {
     const seen = new Set<string>();
     const settings = chipInfo?.outside;
@@ -387,7 +387,7 @@ export function registerSessionChips(
   // the press handler avoids host-specific failures in the action context.
   async function open(link: CardSessionLink) {
     if (disposed) return;
-    await step(t("Couldn't open Flowly"), () =>
+    await step(t("Couldn't open Worklane"), () =>
       client.openScreen({
         screenId: "board",
         params: { ...link, requestId: newRequestId() },
@@ -555,7 +555,7 @@ export function registerSessionChips(
           failed = true;
         } else if (settingsGen === chipInfoGen) chipInfoAt = Date.now();
       }
-      // Sessions Flowly does not manage (NATIVE-SESSION-SPEC §12.7): read only when switched on, by etag.
+      // Sessions Worklane does not manage (NATIVE-SESSION-SPEC §12.7): read only when switched on, by etag.
       if (popovers && chipInfo?.outside?.enabled) {
         const result = await client.rpc(sessionInsights, outsideEtag ? { etag: outsideEtag } : {}).catch(() => null);
         if (disposed) return;

@@ -14,13 +14,13 @@ import { perfEarly, perfNow } from "./client/perf";
 import { i18nCatalog } from "./shared/rpc";
 
 const intentItems: { intent: BoardIntent; title: string; icon: string; keywords: string[] }[] = [
-  { intent: "new-task", title: msg("Flowly: New task"), icon: "Plus", keywords: ["kanban", "card", "create"] },
-  { intent: "projects", title: msg("Flowly: Switch project"), icon: "Folder", keywords: ["kanban", "project"] },
-  { intent: "search", title: msg("Flowly: Search"), icon: "Search", keywords: ["kanban", "search", "find", "history"] },
-  { intent: "filters", title: msg("Flowly: Search and filter tasks"), icon: "ListFilter", keywords: ["kanban", "search", "filter"] },
-  { intent: "attention", title: msg("Flowly: Needs attention"), icon: "Bell", keywords: ["kanban", "attention", "unread", "approval"] },
-  { intent: "shortcuts", title: msg("Flowly: Keyboard shortcuts"), icon: "Keyboard", keywords: ["kanban", "keyboard", "hotkey", "help"] },
-  { intent: "welcome", title: msg("Flowly: Welcome tour"), icon: "CircleHelp", keywords: ["kanban", "welcome", "tour", "onboarding", "help", "guide"] },
+  { intent: "new-task", title: msg("Worklane: New task"), icon: "Plus", keywords: ["kanban", "card", "create"] },
+  { intent: "projects", title: msg("Worklane: Switch project"), icon: "Folder", keywords: ["kanban", "project"] },
+  { intent: "search", title: msg("Worklane: Search"), icon: "Search", keywords: ["kanban", "search", "find", "history"] },
+  { intent: "filters", title: msg("Worklane: Search and filter tasks"), icon: "ListFilter", keywords: ["kanban", "search", "filter"] },
+  { intent: "attention", title: msg("Worklane: Needs attention"), icon: "Bell", keywords: ["kanban", "attention", "unread", "approval"] },
+  { intent: "shortcuts", title: msg("Worklane: Keyboard shortcuts"), icon: "Keyboard", keywords: ["kanban", "keyboard", "hotkey", "help"] },
+  { intent: "welcome", title: msg("Worklane: Welcome tour"), icon: "CircleHelp", keywords: ["kanban", "welcome", "tour", "onboarding", "help", "guide"] },
 ];
 
 /** The Command Center entries; their titles follow the device language, so they are built again when its catalog arrives. */
@@ -29,7 +29,7 @@ function registerCommandItems(client: PluginClientContext) {
   cleanups.push(
     client.addCommandCenterItem({
       id: "open-board",
-      title: t("Open Flowly"),
+      title: t("Open Worklane"),
       icon: "PanelsTopLeft",
       context: "global",
       onSelect: ({ openScreen }) => openScreen({ screenId: "board" }),
@@ -67,17 +67,17 @@ export default function contribute(client: PluginClientContext) {
   setLocale(device);
   client.addScreen({
     id: "board",
-    title: "Flowly",
+    title: "Worklane",
     Component: BoardScreen,
   });
   client.addSidebarHeaderItem({
     id: "board",
-    title: "Flowly",
+    title: "Worklane",
     Component: SidebarEntry,
   });
   client.addWorkspacePanel({
     id: "board",
-    title: "Flowly",
+    title: "Worklane",
     icon: "PanelsTopLeft",
     context: "workspace",
     Component: WorkspaceBoard,
@@ -106,7 +106,7 @@ export default function contribute(client: PluginClientContext) {
       commandItems = registerCommandItems(client);
     });
   // The Task chip, plus the Ideas chip on Flowly-managed sessions (NATIVE-SESSION-SPEC §7) and, when switched on,
-  // on sessions Flowly does not manage (§12).
+  // on sessions Worklane does not manage (§12).
   const stopChips = registerSessionChips(client, undefined, undefined, { ideas: IdeasPopover, outsideIdeas: OutsideIdeasPopover });
   perfEarly("plugin.load", perfNow() - bootAt);
   return () => {

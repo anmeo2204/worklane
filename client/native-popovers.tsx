@@ -58,7 +58,7 @@ function Body({ title, sheet, children }: { title: string; sheet: boolean; child
   );
 }
 
-/** After Move to Done (MULTITASK-SPEC): wrap up now, or leave it to Flowly's dialog when something needs confirming. */
+/** After Move to Done (MULTITASK-SPEC): wrap up now, or leave it to Worklane's dialog when something needs confirming. */
 export function WrapupQuestion({ state, close, needsFlowly: initial }: { state: ChipState; close(): void; needsFlowly: boolean }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -74,7 +74,7 @@ export function WrapupQuestion({ state, close, needsFlowly: initial }: { state: 
       <Label medium size={font.md}>{t("Wrap up this card?")}</Label>
       <Label muted size={font.sm}>
         {needsFlowly
-          ? t("This card has something to confirm first. Open it in Flowly to wrap it up.")
+          ? t("This card has something to confirm first. Open it in Worklane to wrap it up.")
           : t("Archives this card's sessions and its own workspace. The card stays on the board.")}
       </Label>
       {!!error && <Notice tone="danger">{error}</Notice>}
@@ -83,7 +83,7 @@ export function WrapupQuestion({ state, close, needsFlowly: initial }: { state: 
           {t("Not now")}
         </Button>
         <Button quiet disabled={busy} onPress={open}>
-          {t("Open in Flowly")}
+          {t("Open in Worklane")}
         </Button>
         {!needsFlowly && (
           <Button
@@ -246,7 +246,7 @@ function IdeaItem({ idea, agentId, canContinue, expanded, onToggle, close }: { i
   );
 }
 
-/** Ideas of a session Flowly does not manage (NATIVE-SESSION-SPEC §12.5): here, a new session, or a new workspace. */
+/** Ideas of a session Worklane does not manage (NATIVE-SESSION-SPEC §12.5): here, a new session, or a new workspace. */
 export function OutsideIdeasPopover(props: PluginButtonContentProps) {
   return (
     <Frame props={props} title={t("Ideas for this session")}>

@@ -38,7 +38,7 @@ export function NativeNextMovesItem(
 ) {
   const { data } = props.item;
   const state = useChipState(props.agentId);
-  // A row without a card belongs to a session Flowly does not manage (NATIVE-SESSION-SPEC §12.4).
+  // A row without a card belongs to a session Worklane does not manage (NATIVE-SESSION-SPEC §12.4).
   const outside = useOutsideState(props.agentId);
   const eventId = data.status === "ready" ? data.eventId : "";
   const wrap = useWrapPending(props.agentId, eventId);
@@ -87,7 +87,7 @@ const NextMovesCard = memo(function NextMovesCard({
   moves,
 }: {
   agentId: string;
-  /** The card's state for Move to Done; null for a session Flowly does not manage (it has no action moves). */
+  /** The card's state for Move to Done; null for a session Worklane does not manage (it has no action moves). */
   card: ChipState | null;
   nextMoveTap: "fill" | "copy";
   eventId: string;

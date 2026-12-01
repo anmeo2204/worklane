@@ -1,5 +1,7 @@
 # Project data in the project folder
 
+Worklane uses `.worklane/` for the behavior documented below, separately from upstream `.flowly/` snapshots. See [Worklane fork](WORKLANE-SPEC.md).
+
 Status: 2026-10-17, card “Flowly project保存在原始project目录”. User chose option A: each project's board data is also saved in its own root under `.flowly/`; after the project is removed from Flowly it can be restored from that folder; not tracked by git by default.
 
 ## 1. Model

@@ -11,10 +11,10 @@ import { linkedProjectInput } from "../shared/model";
 let root = "";
 beforeEach(async () => {
   root = await realpath(await mkdtemp(join(tmpdir(), "ultra-linked-")));
-  process.env.ULTRA_KANBAN_LINKED_DIR = join(root, "linked");
+  process.env.WORKLANE_LINKED_DIR = join(root, "linked");
 });
 afterEach(async () => {
-  delete process.env.ULTRA_KANBAN_LINKED_DIR;
+  delete process.env.WORKLANE_LINKED_DIR;
   await rm(root, { recursive: true, force: true });
 });
 

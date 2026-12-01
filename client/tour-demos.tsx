@@ -20,7 +20,7 @@ import { Button, CueRing, Dot, IconButton, Label, Row, font, noFocusRing, radius
 import { t, tn } from "../shared/i18n";
 
 /*
- * The welcome tour's live demos (ONBOARDING-SETUP-SPEC §3.1): Flowly's own components with sample
+ * The welcome tour's live demos (ONBOARDING-SETUP-SPEC §3.1): Worklane's own components with sample
  * data that react like the real thing (open an Attention card, end a turn, pick a next step, follow
  * up an idea). Nothing here reads or writes the board, a session or a setting.
  */
@@ -32,7 +32,7 @@ export function sampleTask(id: string, title: string, status: Status, type: Task
   return { id: `tour-${id}`, projectId: "tour", workspaceId: "tour", sourcePath: "", repoPaths: [], title, description: "", status, priority, type, position: 0, revision: 1, operationId: "tour", createdAt: ago(240), updatedAt: ago(3), archivedAt: null };
 }
 
-/** A real Flowly component with sample data: looks live, does nothing. */
+/** A real Worklane component with sample data: looks live, does nothing. */
 export function Sample({ children }: { children: ReactNode }) {
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -154,7 +154,7 @@ export function AttentionDemo() {
 
 // ——— Progress, Next steps and Ideas: one case, turn by turn ———
 
-/** A transcript item in the shape Paseo's timeline gives Flowly's session view (`recentSessionOutput`). */
+/** A transcript item in the shape Paseo's timeline gives Worklane's session view (`recentSessionOutput`). */
 type Said = { type: string; text?: string; name?: string; status?: string; messageId?: string };
 
 type Turn = { work(): Said[]; reply(): string; state(): string; recap(): string; next(): string; moves(): NextMove[]; idea?: boolean };
@@ -225,7 +225,7 @@ function sampleIdea(status: Idea["status"]): Idea {
   };
 }
 
-/** The conversation, drawn by Flowly's own session transcript; the latest activity runs while the agent works. */
+/** The conversation, drawn by Worklane's own session transcript; the latest activity runs while the agent works. */
 function Transcript({ said, live, before }: { said: readonly Said[]; live: boolean; before?: ReactNode }) {
   const blocks = useMemo(() => groupTranscript(recentSessionOutput(said.map((item) => ({ item })))), [said]);
   const scroll = useRef<{ scrollToEnd?(options: { animated: boolean }): void } | null>(null);
@@ -392,7 +392,7 @@ function LoopCase({ auto, onAuto, onStartOver }: { auto: boolean; onAuto(on: boo
     // The agent works step by step; forEach keeps each timer's own step on Hermes.
     work.forEach((step, index) => later(() => setSaid((current) => [...current, step]), 300 + index * 350));
     later(() => {
-      // The turn ends: the reply arrives, then Flowly rewrites the card's Progress and suggests what is next.
+      // The turn ends: the reply arrives, then Worklane rewrites the card's Progress and suggests what is next.
       setSaid((current) => [...current, { type: "assistant_message", text: turns[next].reply() }]);
       setTurn(next);
       setWorking(false);

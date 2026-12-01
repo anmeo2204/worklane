@@ -14,7 +14,7 @@ type Client = Pick<PluginClientContext, "rpc" | "paseo" | "openScreen">;
 
 async function freshCard(client: Client, input: { taskId: string; workspaceId: string }) {
   const detail = await client.rpc(rpc.readCardDetailChanged, { taskId: input.taskId, workspaceId: input.workspaceId }).then((r) => r.value, (e) => gone(e, CARD_UNAVAILABLE) ? undefined : Promise.reject(e));
-  if (!detail || detail.task.archivedAt) throw new Error(t("This card is unavailable. Open Flowly to check it."));
+  if (!detail || detail.task.archivedAt) throw new Error(t("This card is unavailable. Open Worklane to check it."));
   return detail;
 }
 
@@ -29,7 +29,7 @@ export async function moveToDone(client: Client, input: { taskId: string; worksp
 
 /**
  * After a move to Done: whether to ask (MULTITASK-SPEC). With Auto wrap up on the daemon decides, so nothing is asked. Nothing to archive asks nothing, as
- * the board's dialog does (`client/wrapup.tsx`); blockers or warnings need Flowly's dialog to confirm them.
+ * the board's dialog does (`client/wrapup.tsx`); blockers or warnings need Worklane's dialog to confirm them.
  */
 export async function wrapupNeed(client: Client, input: { taskId: string }): Promise<"none" | "ask" | "needs-flowly"> {
   // Read the setting now, not from the chip refresh's copy: it may have just changed.
@@ -39,7 +39,7 @@ export async function wrapupNeed(client: Client, input: { taskId: string }): Pro
   return check.blockers.length || check.warnings.length ? "needs-flowly" : "ask";
 }
 
-/** Wraps the card up when the preflight is clean; anything to confirm is left to Flowly's dialog. */
+/** Wraps the card up when the preflight is clean; anything to confirm is left to Worklane's dialog. */
 export async function wrapupNow(client: Client, input: { taskId: string }): Promise<"done" | "needs-flowly"> {
   const check = await client.rpc(rpc.wrapupCheck, { id: input.taskId });
   if (check.blockers.length || check.warnings.length) return "needs-flowly";
@@ -65,12 +65,12 @@ export async function dismissIdea(client: Client, input: { ideaId: string; proje
   return client.rpc(rpc.updateIdea, { id: input.ideaId, status: "dismissed" });
 }
 
-/** "New card": Flowly's new-card form prefilled from the idea (the board validates the link). */
+/** "New card": Worklane's new-card form prefilled from the idea (the board validates the link). */
 export function newCardFromIdea(client: Client, input: { ideaId: string; projectId: string }) {
   client.openScreen({ screenId: "board", params: { ideaId: input.ideaId, projectId: input.projectId, requestId: chipRequestId() } });
 }
 
-/** "Open in Flowly" from the popover: the card's overview, as the Task chip opens it. */
+/** "Open in Worklane" from the popover: the card's overview, as the Task chip opens it. */
 export function openCard(client: Client, input: { taskId: string; workspaceId: string; agentId: string }) {
   client.openScreen({
     screenId: "board",
@@ -78,7 +78,7 @@ export function openCard(client: Client, input: { taskId: string; workspaceId: s
   });
 }
 
-/** An idea of a session Flowly does not manage (NATIVE-SESSION-SPEC §12.5): the daemon re-checks it is still open. */
+/** An idea of a session Worklane does not manage (NATIVE-SESSION-SPEC §12.5): the daemon re-checks it is still open. */
 export function runSessionIdea(client: Client, input: { agentId: string; ideaId: string; target: "here" | "session" | "workspace" }) {
   return client.rpc(rpc.runSessionIdea, input);
 }

@@ -87,12 +87,12 @@ export function WhatsNewWindow({
             <View style={{ flexDirection: "row", alignItems: "center", gap: space[1], marginVertical: -space[1], marginLeft: -space[1.5] }}>
               <IconButton icon="ChevronLeft" label={t("Older release")} disabled={!older} onPress={() => turn(1)} />
               <Label muted size={font.sm} selectable={false}>
-                {t("Flowly {version}", { version: versionLabel(release.version) })}
+                {t("Worklane {version}", { version: versionLabel(release.version) })}
               </Label>
               <IconButton icon="ChevronRight" label={t("Newer release")} disabled={!newer} onPress={() => turn(-1)} />
             </View>
           ) : (
-            <Label muted size={font.sm}>{t("Flowly {version}", { version: versionLabel(release.version) })}</Label>
+            <Label muted size={font.sm}>{t("Worklane {version}", { version: versionLabel(release.version) })}</Label>
           )}
           <Enter key={release.version} axis="x" distance={paged ? from : 0} style={{ gap: space[4] }}>
             {release.items.map((item) => (

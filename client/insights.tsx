@@ -408,7 +408,7 @@ const isDraft = (f: Finding) => f.target === "skill" && !!f.skill;
 const draftRank = (f: Finding) => (f.skill?.updates ? 0 : 1);
 const confidenceOrder = { high: 0, medium: 1, low: 2 } as const;
 
-/** Skill drafts from the cards and the skills Flowly added to the project (§2.3). */
+/** Skill drafts from the cards and the skills Worklane added to the project (§2.3). */
 function Skills({ projectId, view, error, titleOf, onOpenTask, onOpenSettings }: { projectId: string; view: WorkflowView | undefined; error: unknown; titleOf(id: string): string; onOpenTask(id: string): void; onOpenSettings(): void }) {
   const run = useRpc(rpc.runWorkflowInsights);
   const setStatus = useRpc(rpc.setWorkflowFinding);
@@ -520,7 +520,7 @@ function Skills({ projectId, view, error, titleOf, onOpenTask, onOpenSettings }:
   );
 }
 
-/** A skill draft (new or an update) or a skill Flowly added; what it would write opens below. */
+/** A skill draft (new or an update) or a skill Worklane added; what it would write opens below. */
 function SkillRow({
   first,
   draft,

@@ -45,9 +45,9 @@ const flowlyMarks = {
 } as const;
 
 /**
- * Flowly's own mark (docs/brand/logo), small-size variant, for icons of 24 px and less such as
+ * Worklane's own mark (docs/brand/logo), small-size variant, for icons of 24 px and less such as
  * the welcome tour title. Light ink on light surfaces, paper on dark ones. Decorative: the
- * title next to it already says Flowly. Drawn for 20 pt: the PNG that matches the screen's
+ * title next to it already says Worklane. Drawn for 20 pt: the PNG that matches the screen's
  * pixel ratio is shown, so the image is not resampled (60 px scaled to 40 blurs its thin lines).
  */
 export const FlowlyMark = memo(function FlowlyMark({ surface, size = 20 }: { surface: string; size?: number }) {

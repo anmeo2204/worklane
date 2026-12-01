@@ -1,7 +1,7 @@
 {
-  "name": "paseo-flowly",
+  "name": "paseo-worklane",
   "version": "1.8.0",
-  "description": "Flowly: the agent-native workflow for Paseo",
+  "description": "Worklane: the agent-native workflow for Paseo",
   "keywords": [
     "paseo",
     "paseo-plugin",
@@ -10,14 +10,6 @@
     "workflow",
     "ai-agents"
   ],
-  "homepage": "https://github.com/JasprW/flowly#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/JasprW/flowly.git"
-  },
-  "bugs": {
-    "url": "https://github.com/JasprW/flowly/issues"
-  },
   "license": "MIT",
   "publishConfig": {
     "access": "public"

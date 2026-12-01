@@ -206,7 +206,7 @@ const GuardrailCard = memo(function GuardrailCard({
       {deleting && (
         <ConfirmDialog
           title={entry.kind === "command" ? t("Delete this command?") : t("Delete this guideline?")}
-          text={entry.kind === "guideline" ? t("Its counts are lost; if the problem comes back, Flowly learns it again. Pause or Archive keeps them. A copy is kept in the plugin's data folder.") : t("A copy is kept in the plugin's data folder.")}
+          text={entry.kind === "guideline" ? t("Its counts are lost; if the problem comes back, Worklane learns it again. Pause or Archive keeps them. A copy is kept in the plugin's data folder.") : t("A copy is kept in the plugin's data folder.")}
           onClose={() => setDeleting(false)}
           onConfirm={async () => {
             await actions.remove(entry);
@@ -389,7 +389,7 @@ export const GuardrailsPage = memo(function GuardrailsPage({
                   <View style={{ alignItems: "center", gap: space[2], paddingVertical: space[6] }}>
                     <Icon name="ShieldCheck" size={22} color={colors.foregroundMuted} />
                     <Label muted size={font.md}>
-                      {segment === "guideline" ? t("Nothing learned yet. Send a card back with what is wrong; Flowly checks the next cards for it.") : t("No commands yet.")}
+                      {segment === "guideline" ? t("Nothing learned yet. Send a card back with what is wrong; Worklane checks the next cards for it.") : t("No commands yet.")}
                     </Label>
                   </View>
                 }

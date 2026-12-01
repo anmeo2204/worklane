@@ -70,8 +70,8 @@ export function RemoveProjectDialog({
           <View style={{ gap: 12 }}>
             <Label>
               {info?.cards
-                ? tn(info.cards, "The project and its {n} card (including archived) leave Flowly. A copy of the removed board records is kept in the plugin's data folder.", "The project and its {n} cards (including archived) leave Flowly. A copy of the removed board records is kept in the plugin's data folder.")
-                : t("The project leaves Flowly. A copy of the removed board record is kept in the plugin's data folder.")}
+                ? tn(info.cards, "The project and its {n} card (including archived) leave Worklane. A copy of the removed board records is kept in the plugin's data folder.", "The project and its {n} cards (including archived) leave Worklane. A copy of the removed board records is kept in the plugin's data folder.")
+                : t("The project leaves Worklane. A copy of the removed board record is kept in the plugin's data folder.")}
             </Label>
             {info?.paseoExists !== false && (
               <Choices
@@ -95,7 +95,7 @@ export function RemoveProjectDialog({
             </Label>
             {folder.data?.savedAt && !folder.data.error && (
               <Label muted size={font.sm}>
-                {t("Its board stays saved in {path}; add the folder again to restore it.", { path: `${project.primaryPath}/.flowly` })}
+                {t("Its board stays saved in {path}; add the folder again to restore it.", { path: `${project.primaryPath}/.worklane` })}
               </Label>
             )}
             {running > 0 && (

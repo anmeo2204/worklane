@@ -2,7 +2,7 @@ import { readCardDetail, readProjectCardIndex, readProjectIdeas } from "./server
 import type { PluginServerContext } from "@getpaseo/plugin/server";
 import type { PaseoApi } from "@getpaseo/client";
 import { BoardStore, columnOrder } from "./server/store";
-import { BoardService, dataDirectory, migrateLegacyPluginData, paseoHome } from "./server/service";
+import { BoardService, dataDirectory, paseoHome } from "./server/service";
 import { readPaseoVersion } from "./server/paseo-version";
 import { SessionMetadataSync, workspaceBindings } from "./server/session-metadata";
 import { ChangeFeed } from "./server/change-feed";
@@ -64,7 +64,7 @@ import { GuardrailsService } from "./server/guardrails";
 import { guardrailsLedger } from "./shared/guardrails";
 import { validZone } from "./shared/insights";
 import { SearchService } from "./server/search";
-import { POSTHOG_KEY, TelemetryService } from "./server/telemetry";
+import { TelemetryService } from "./server/telemetry";
 import { FLOWLY_VERSION } from "./shared/version";
 import { logFailure, reportError, reportRpcErrors, setErrorSink } from "./server/error-report";
 
@@ -104,7 +104,6 @@ export default function contribute(host: PluginServerContext) {
     const state = await statusPrefs.read().catch(() => null);
     return statusSettingsValues(state?.status === "ready" ? state.values : {}).autoStatus;
   };
-  if (!process.env.FLOWLY_DATA_DIR && !process.env.ULTRA_KANBAN_DATA_DIR) migrateLegacyPluginData();
   const store = new BoardStore(dataDirectory(), { backend: "sqlite" });
   // Project guardrails (GUARDRAILS-SPEC): the one-time move from memory.json and the review rules is queued ahead of every read.
   let memoryRunning: () => readonly string[] = () => [];
@@ -214,7 +213,7 @@ export default function contribute(host: PluginServerContext) {
     return project ? projectRepos(project.primaryPath, connection.baseUrl) : [];
   };
   service.connectors = connectors;
-  // Each project's board copy in `<root>/.flowly/` (PROJECT-FOLDER-SPEC).
+  // Each project's board copy in `<root>/.worklane/` (PROJECT-FOLDER-SPEC).
   const folders = new ProjectFolders(() => store.read(), async () => (await summaries.store.read()).entries);
   // Card sessions and workspaces get their card's id in Paseo metadata (PASEO-0.16-SPEC §3.4, §3.6), and
   // subscribed clients hear that the board changed (§3.5): both follow every committed board write.
@@ -839,7 +838,7 @@ export default function contribute(host: PluginServerContext) {
   const telemetry = new TelemetryService({
     directory: store.directory,
     env: process.env,
-    apiKey: POSTHOG_KEY,
+    apiKey: "",
     paseoVersion: () => readPaseoVersion(paseoHome()),
     enabled: async () => ready(await telemetryPrefs.read().catch(() => null), telemetrySettingsValues).enabled,
     snapshot: async () => {

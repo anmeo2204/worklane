@@ -52,6 +52,18 @@ async function setup() {
   return { store, folders, dir, r1, r2 };
 }
 
+test("Worklane ignores an upstream snapshot in the same project root", async () => {
+  const { r1 } = await setup();
+  const upstream = join(r1, ".flowly");
+  await mkdir(upstream);
+  const oldSnapshot = join(upstream, "project.json");
+  const original = '{"format":"flowly-project"}\n';
+  await writeFile(oldSnapshot, original, "utf8");
+
+  await expect(readSnapshot(r1)).resolves.toBeNull();
+  await expect(readFile(oldSnapshot, "utf8")).resolves.toBe(original);
+});
+
 test("each project's snapshot holds exactly its records and an ignore-all .gitignore", async () => {
   const { folders, r1, r2 } = await setup();
   await folders.flush();
@@ -61,14 +73,14 @@ test("each project's snapshot holds exactly its records and an ignore-all .gitig
   expect(s1.events.map((e) => e.id)).toEqual(["e1", "e2"]);
   expect(s1.links.map((l) => l.id)).toEqual(["l1"]);
   expect((await readSnapshot(r2))!.tasks.map((t) => t.id)).toEqual(["t3"]);
-  expect(await readFile(join(r1, ".flowly", ".gitignore"), "utf8")).toBe("*\n");
+  expect(await readFile(join(r1, ".worklane", ".gitignore"), "utf8")).toBe("*\n");
   expect(JSON.parse(await readFile(snapshotPath(r1), "utf8")).agentReceipts).toBeUndefined();
 });
 
 test("unchanged projects are not rewritten; an edited .gitignore is kept", async () => {
   const { store, folders, r1, r2 } = await setup();
   await folders.flush();
-  await writeFile(join(r1, ".flowly", ".gitignore"), "", "utf8");
+  await writeFile(join(r1, ".worklane", ".gitignore"), "", "utf8");
   const before = (await readSnapshot(r2))!.savedAt;
   await new Promise((r) => setTimeout(r, 5));
   await store.mutate((b) => void (b.tasks.find((t) => t.id === "t1")!.title = "changed"));
@@ -76,7 +88,7 @@ test("unchanged projects are not rewritten; an edited .gitignore is kept", async
   await folders.flush();
   expect((await readSnapshot(r1))!.tasks[0].title).toBe("changed");
   expect((await readSnapshot(r2))!.savedAt).toBe(before);
-  expect(await readFile(join(r1, ".flowly", ".gitignore"), "utf8")).toBe("");
+  expect(await readFile(join(r1, ".worklane", ".gitignore"), "utf8")).toBe("");
 });
 
 test("a failed snapshot write never fails the board; a folder without permission is shown, not reported", async () => {
@@ -175,19 +187,19 @@ test("a card whose workspace is bound elsewhere is restored without it", async (
 
 test("an invalid snapshot is rejected and left unchanged; another project's file is kept as a copy", async () => {
   const { store, folders, r1 } = await setup();
-  await mkdir(join(r1, ".flowly"));
+  await mkdir(join(r1, ".worklane"));
   await writeFile(snapshotPath(r1), "{oops", "utf8");
   await expect(readSnapshot(r1)).rejects.toBeInstanceOf(SnapshotInvalidError);
   expect(await readFile(snapshotPath(r1), "utf8")).toBe("{oops");
   await folders.flush();
-  const files = await readdir(join(r1, ".flowly"));
+  const files = await readdir(join(r1, ".worklane"));
   expect(files.some((f) => f.startsWith("project.invalid-"))).toBe(true);
   // A different project now using the folder keeps the earlier snapshot as a dated copy.
   await store.removeProject({ id: "p1", revision: 1 });
   await store.mutate((b) => void b.projects.push(project("p5", "n5", r1)));
   await folders.flush();
   expect((await readSnapshot(r1))!.project.id).toBe("p5");
-  expect((await readdir(join(r1, ".flowly"))).filter((f) => /^project\.\d/.test(f))).toHaveLength(1);
+  expect((await readdir(join(r1, ".worklane"))).filter((f) => /^project\.\d/.test(f))).toHaveLength(1);
 });
 
 test("upgrade migration gives every existing project its folder copy and records the result", async () => {

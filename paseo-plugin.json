@@ -1,6 +1,6 @@
 {
-  "id": "flowly",
-  "name": "Flowly",
+  "id": "worklane",
+  "name": "Worklane",
   "description": "The agent-native workflow for Paseo: cards that move by themselves, with reminders, summaries, ideas and insights",
   "icon": "assets/icon.png",
   "media": [
