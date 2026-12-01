@@ -21,8 +21,8 @@ async function setup(seed?: Parameters<typeof agentFixture>[0]) {
   return x;
 }
 const next = (c: { revision: unknown; request: unknown }) => ({ expectedRevision: c.revision, request: c.request });
-async function transport() {
-  const x = await setup();
+async function transport(seed?: Parameters<typeof setup>[0]) {
+  const x = await setup(seed);
   const server = new ToolServer(x.store);
   cleanups.push(() => server.stop());
   const prepared = await server.prepareExisting("t", "actor", x.paseo);
@@ -218,8 +218,8 @@ test("busy-card fixture measures read/write reduction without counting duplicate
   process.stdout.write("AGENT_OUTPUT_CHARACTERS " + JSON.stringify(sizes) + "\n");
 });
 
-test("real MCP default outputs validate and chain get → workpad → progress", async () => {
-  const x = await transport();
+test("real MCP chains get → tags → first workpad → progress and rejects a corrupt signature", async () => {
+  const x = await transport({ tags: false, workpad: false });
   let id = 0;
   const mcp = async (method: string, params: unknown) => {
     const response = await fetch(x.url + "mcp", { method: "POST", headers: { Authorization: x.authorization, "Content-Type": "application/json", Accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }) });
@@ -235,7 +235,18 @@ test("real MCP default outputs validate and chain get → workpad → progress",
   };
   const ctx = await call("flowly_get_task", {});
   expect(ctx.toolVersion).toBe(2);
-  const pad = await call("flowly_update_workpad", { ...next(ctx), workpadRevision: ctx.workpad.revision, acceptance: [{ text: "MCP chain", done: true }] });
+  const tags = await call("flowly_set_tags", { ...next(ctx), add: ["fixture"] });
+  const firstPad = { ...next(tags.current), workpadRevision: 0, acceptance: [{ text: "MCP chain", done: true }] };
+  const corrupt = {
+    ...firstPad,
+    request: { ...tags.current.request, id: "!" + tags.current.request.id },
+  };
+  const denied = await mcp("tools/call", { name: "flowly_update_workpad", arguments: corrupt });
+  expect(denied.result.isError).toBe(true);
+  expect(denied.result.content[0].text).toContain("UNAUTHORIZED");
+  expect((await x.store.read()).workpads).toEqual([]);
+  const pad = await call("flowly_update_workpad", firstPad);
+  expect(pad.receipt.action).toBe("workpad");
   expect(pad.current.workpad.acceptance[0].id).toBeTruthy();
   const result = await call("flowly_report_progress", { ...next(pad.current), note: "MCP continued" });
   expect(result.current).not.toHaveProperty("activity");

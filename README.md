@@ -29,7 +29,11 @@ Open **Worklane** from the Paseo sidebar. Worklane starts with a fresh board und
 
 ### 1. Automatic status flow
 
+Open **Worklane** in the Paseo workspace header to go straight to that project's board. A workspace bound to a card opens the card as well.
+
 Start a session from a card and the card follows the work: **Design → Development → Test → In review**. The agent sets its stage through scoped Kanban tools; the daemon also moves cards when a session starts or resumes a turn. A finished turn never marks a card Done. Done and Cancelled stay your decision. Cards show running, finished, unread and needs-attention session counts, and the latest agent output. Cards that finished more than 14 days ago (configurable in *Settings → Workflow*) fold under **Show older** at the bottom of Done and Cancelled, so the board stays about current work.
+
+Choose **Prepare spec in Todo** on a Backlog card to save an agent for later. Moving the card to Todo has that agent reuse or prepare the project spec. Once it reports the spec ready, moving to Development starts implementation in the same session.
 
 Turn it off globally (*Settings → Workflow → Moving cards*) or per project.
 

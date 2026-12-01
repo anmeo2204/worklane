@@ -66,6 +66,8 @@
 - hash 取自本次创建的 operationId，同一次创建重试时分支名与幂等键保持不变，不会多建一个 worktree。
 - 用户填写了分支名时按原值使用。
 
+> The opt-in Backlog → Todo path is specified in [Lane-triggered spec preparation](LANE-SPEC-PREPARATION-SPEC.md).
+
 ## 补充：新建任务时可同时启动第一个 agent（2026-10-15）
 
 - New task 表单增加开关 “Start an agent now”，记住上次选择（host 设置 `board-view.startAgentOnCreate`，首次默认开启）：

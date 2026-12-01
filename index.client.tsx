@@ -7,6 +7,7 @@ import { IdeasPopover, OutsideIdeasPopover } from "./client/native-popovers";
 import { NativeNextMovesItem } from "./client/next-move-card";
 import { nextRowKind, nextRowSchema, nextRowVersion, summaryRowKind, summaryRowSchema, summaryRowVersion } from "./shared/native-session";
 import { SidebarEntry } from "./client/sidebar";
+import { useWorkspaceHeader } from "./client/workspace-header";
 import { intentParams, type BoardIntent } from "./client/shortcuts";
 import { deviceLocale, msg, setLocale, t } from "./shared/i18n";
 import { loadCatalog } from "./client/catalog";
@@ -73,7 +74,10 @@ export default function contribute(client: PluginClientContext) {
   client.addSidebarHeaderItem({
     id: "board",
     title: "Worklane",
-    Component: SidebarEntry,
+    Component: function WorklaneSidebar(props) {
+      useWorkspaceHeader(client, props.host.id);
+      return <SidebarEntry {...props} />;
+    },
   });
   client.addWorkspacePanel({
     id: "board",

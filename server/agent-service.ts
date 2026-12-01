@@ -1,3 +1,5 @@
+import { cardQuestions } from "../shared/progress";
+import { waitingForManualStage } from "../shared/spec-preparation";
 import { isSummarizer } from "../shared/summary";
 import { actionableEvent, acceptanceOutput, agentCallSchema, compactRead, type AgentWriteResult, type Continuation } from "../shared/agent-output";
 import { outputLanguage } from "../shared/ai-language";
@@ -341,7 +343,7 @@ export class AgentService {
         r.context.reason ||
         (finished ? "Task is finished; only a human can reopen it." : ""),
       // Agents may only use agent statuses that are lanes of this project.
-      allowedStatuses: agentStatuses.filter((status) => laneEnabled(r.project, status)),
+      allowedStatuses: waitingForManualStage(r.task) ? [] : agentStatuses.filter((status) => laneEnabled(r.project, status)),
       lanes: enabledStatuses(r.project).map((status) => ({ status, name: laneName(r.project, status) })),
       scope: {
         mode: isLegacyScope(r.task, r.project) ? "selected" : "all",
@@ -506,6 +508,14 @@ export class AgentService {
       input.expectedRevision,
     );
     const resources = await this.resources(identity);
+    const specArtifactId = action === "progress" ? (input as ProgressInput).specArtifactId : undefined;
+    if (specArtifactId) {
+      if (!resources.task.specAgent || (input as ProgressInput).kind !== "result")
+        throw new ToolError("INVALID_INPUT", "Report spec readiness only as a result on a Todo preparation card.");
+      const prepared = await this.secrets.prepared(identity.taskId, identity.workspaceId, `todo-spec-preparation:${identity.taskId}`);
+      if (prepared.agentId !== identity.agentId)
+        throw new ToolError("SESSION_MISMATCH", "Only the preparation session can mark this spec ready.");
+    }
     // Read for the idea tools, and for a delivery whose result may remind of ideas (IDEAS-SPEC §4.1).
     const ideaWrite = action === "idea" || action === "idea_update" || action === "idea_remove";
     const ideasOn =
@@ -714,8 +724,20 @@ export class AgentService {
           "ARTIFACTS_DISABLED",
           "Agent artifacts are turned off in Flowly settings. List your deliverables in your reply instead.",
         );
+      if (specArtifactId) {
+        if (cardQuestions(task, board.events).length)
+          throw new ToolError("INVALID_INPUT", "Resolve the open question before marking the spec ready.");
+        const spec = board.artifacts.find((artifact) => artifact.taskId === task.id && artifact.id === specArtifactId);
+        if (task.status !== "todo" || !spec)
+          throw new ToolError("ARTIFACT_INVALID", "Choose an existing spec artifact from this Todo card.");
+        task.specReady = { agentId: identity.agentId, artifactId: spec.id, target: spec.target, artifactUpdatedAt: spec.updatedAt, revision: task.revision };
+      } else if (action === "progress" && (input as ProgressInput).kind === "question" && task.specReady?.agentId === identity.agentId && task.status === "todo") {
+        delete task.specReady;
+      }
       const previous = task.status,
         next = action === "status" ? resolveAgentStatus((input as StatusInput).status, previous) : previous;
+      if (next !== previous && waitingForManualStage(task))
+        throw new ToolError("STATUS_UNAVAILABLE", "The user controls when this card leaves Backlog or Todo.");
       if (next !== previous && !laneEnabled(project, next))
         throw new ToolError(
           "STATUS_UNAVAILABLE",
@@ -744,6 +766,7 @@ export class AgentService {
       const acknowledged = setupGap.length > 0 && this.deliveryGate.acknowledge(binding, fingerprint, !!(input as StatusInput).acknowledgeOpen, this.clock());
       if (setupGap.length && !acknowledged) throw new ToolError("SETUP_INCOMPLETE", setupIncompleteMessage(setupGap));
       if (next !== previous) {
+        if (previous === "development") delete task.implementationStart;
         task.status = next;
         task.revision++;
         task.updatedAt = new Date(this.clock()).toISOString();

@@ -3,7 +3,7 @@ import {readFile, writeFile, rename, rm} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 
 const args=process.argv.slice(2), opts={}, positional=[];
-const allowed=new Set(['context-file','save-request','request-file','task-revision','project-revision','note','kind','title','detail','rationale','context','type','priority','scope','role','target','id','add','remove','tags','moves','workpad','workpad-file','workpad-revision','acknowledge-open','no-moves','body','keywords','supersedes','query','outputs','no-outputs','dismiss','sources','limit','disputes','worktree']);
+const allowed=new Set(['context-file','save-request','request-file','task-revision','project-revision','note','kind','title','detail','rationale','context','type','priority','scope','role','target','id','add','remove','tags','moves','workpad','workpad-file','workpad-revision','acknowledge-open','no-moves','body','keywords','supersedes','query','outputs','no-outputs','dismiss','sources','limit','disputes','worktree','spec-artifact-id']);
 allowed.add('full');
 const booleanFlags=new Set(['acknowledge-open','no-moves','no-outputs','dismiss','full']);
 const workpadFlags=['workpad','workpad-file','workpad-revision'];
@@ -43,6 +43,7 @@ try {
     if(!((command==='status'&&positional[1]==='in_review')||(command==='note'&&opts.kind==='result')))fail('--outputs and --no-outputs are only valid for status in_review or note --kind result.');
   }
   if(command==='next-moves'&&opts['no-moves']!==undefined)fail('--no-moves is not valid for next-moves; pass --moves with a JSON array (it may be empty).');
+  if(opts['spec-artifact-id']!==undefined&&(command!=='note'||opts.kind!=='result'))fail('--spec-artifact-id is only valid with note --kind result.');
   if(command!=='workpad'&&workpadFlags.some(k=>opts[k]!==undefined))fail('--'+workpadFlags.find(k=>opts[k]!==undefined)+' is only valid for workpad.');
   if(command!=='status'&&opts['acknowledge-open']!==undefined)fail('--acknowledge-open is only valid for status.');
   if(opts.disputes!==undefined&&!(command==='status'&&positional[1]==='in_review'))fail('--disputes is only valid for status in_review.');
@@ -84,7 +85,7 @@ try {
     else if(command==='artifact'){action='artifact';input={expectedRevision:snapshot.revision,request:snapshot.request,role:opts.role,target:opts.target};for(const k of ['title','note'])if(opts[k]!==undefined)input[k]=opts[k];}
     else if(command==='artifact-remove'){action='artifact_remove';input={expectedRevision:snapshot.revision,request:snapshot.request,id:opts.id};}
     else if(command==='status'){if(opts.kind)fail('--kind is only valid for note.');action='status';input.status=positional[1];if(opts['acknowledge-open'])input.acknowledgeOpen=true;if(opts.worktree!==undefined)input.worktree=opts.worktree;if(opts.disputes!==undefined){let disputes;try{disputes=JSON.parse(opts.disputes);}catch{disputes=undefined;}if(!Array.isArray(disputes))fail('--disputes must be a JSON array of {id, reason}.');input.disputes=disputes;}}
-    else {action='progress';input.kind=opts.kind||'progress';}
+    else {action='progress';input.kind=opts.kind||'progress';if(opts['spec-artifact-id']!==undefined)input.specArtifactId=opts['spec-artifact-id'];}
     if(carried!==undefined)input.nextMoves=carried;
     if(opts['no-outputs'])input.outputs=[];
     else if(opts.outputs!==undefined){let outputs;try{outputs=JSON.parse(opts.outputs);}catch{fail('--outputs must be a JSON array of {target,title?,note?}; use --no-outputs when there are none.');}if(!Array.isArray(outputs))fail('--outputs must be a JSON array of {target,title?,note?}.');input.outputs=outputs;}

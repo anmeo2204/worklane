@@ -150,7 +150,9 @@ test("MCP initialize/list can precede actor creation; live calls require SDK con
   for (const gone of ["WORKPAD_OPEN", "WORKPAD_FAILING", "flowly_propose_review_rules", "reviewRules", "dirty=true", "fresh=stale", "memory.candidates"]) expect(skillText).not.toContain(gone);
   expect(skillText).toContain("`flowly_get_task.guardrails` lists what this delivery will be checked against");
   expect(skillText).toContain("deliver with `disputes=[{id, reason}]`");
-  expect(skillText).toContain("write 3–5 acceptance criteria with flowly_update_workpad");
+  expect(skillText).toContain("put the applicable acceptance criteria from the card or its referenced spec into flowly_update_workpad");
+  expect(skillText).toContain("Draft 3–5 criteria only if none are provided.");
+  expect(skillText).toContain("If the fresh MCP write also returns UNAUTHORIZED, use the supplied CLI for this session");
   expect(skillText).toContain("What you remember takes effect at once.");
   const cold = await mcp("tools/call", {
     name: "flowly_get_task",

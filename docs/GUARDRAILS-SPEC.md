@@ -443,7 +443,7 @@ Fix these, rerun the checks, update the acceptance list and deliver to In review
 
 卡片抽屉的 Workpad 段改为四段，没有内容的段不显示：
 
-1. **Acceptance**：agent 开工时写的验收清单（3–5 条，`done` 可由 agent 或人勾），仍是 agent 对“做到什么算完”的承诺，评审当上下文读，不当门槛。
+1. **Acceptance**：agent 开工时记录的验收清单（沿用卡片或其引用 spec 的适用标准，缺失时拟定 3–5 条，`done` 可由 agent 或人勾），仍是 agent 对“做到什么算完”的承诺，评审当上下文读，不当门槛。
 2. **This card**：本卡的 `open` 专属项，每条显示原话和退了几次；`promoted` 的显示“已成为项目准则”。
 3. **Review**：最近一次评审，按 失败、争议、通过/不适用 排序；命令行显示命令与耗时，判断类的行显示依据与文件位置；观察中的命令标 “observing”；共享工作区注明；头部显示轮次、模型、token。有 **Rerun**（条件同 AUTO-REVIEW-SPEC §9.2）。
 4. **Plan**：来自原生 todo，不变（免费）。
@@ -575,7 +575,7 @@ skill（`server/skill-source.ts` 与 `skills/flowly/SKILL.md`）：
 
 - 删除验证项、sha、dirty、新鲜度、`WORKPAD_OPEN`、`WORKPAD_FAILING`、`acknowledgeOpen`（保留在 `SETUP_INCOMPLETE` 一句里）、`flowly_propose_review_rules`、“reviewRules lists the checks”。
 - 新增一段（英文）：“`flowly_get_task.guardrails` lists what this delivery will be checked against: the project's commands, the guidelines learned from what the user sent earlier cards back for, and this card's own items. Read them before you start and before you deliver; the reviewer judges against them and against what the user asked in the card and this conversation. A rework message starting with `[Flowly auto review` lists what failed: fix it, update the acceptance list and deliver again. If a finding is wrong, deliver with `disputes=[{id, reason}]` instead of arguing in the note; the next review sees your reason and drops that finding unless it has new evidence, and the user decides.”
-- Workpad 一段改为：“Before you start implementing, write 3–5 acceptance criteria with `flowly_update_workpad` and tick them as you meet them; the reviewer reads them as your own claim, not as proof.”
+- Workpad 的验收来源与签名请求恢复见 [WORKPAD-SPEC](WORKPAD-SPEC.md#agent-acceptance-and-request-recovery)。
 - 记忆一段：去掉 “check memory.candidates first”，加 “What you remember takes effect at once.”
 
 ## 10. 引导、What's new、遥测、i18n

@@ -1,3 +1,4 @@
+import { readySpec } from "../shared/spec-preparation";
 import type { z } from "zod";
 import type { boardSchema, BoardEvent } from "../shared/model";
 import type { BoardOverview, SessionFacts } from "../shared/overview";
@@ -43,10 +44,12 @@ export function boardOverview(board: Board): BoardOverview {
       : undefined) || task.updatedAt;
     const turnEndedAt = own.filter(e => e.action === "agent.turn_ended").map(e => e.at).sort().at(-1);
     const workpad = workpads.get(task.id);
+    const questions = cardQuestions(task, own).length;
     return {
       taskId: task.id,
       wrapped: !!currentWrapup(own, task.id),
-      questions: cardQuestions(task, own).length,
+      questions,
+      ...(task.status === "todo" && !questions && readySpec(task, artifacts) ? { specReady: true } : {}),
       openIdeas: board.ideas.filter(i => i.taskId === task.id && i.status === "open").length,
       ...(external.length ? { external: { ...external[0], text: external.length > 1 ? `${external[0].text} +${external.length - 1}` : external[0].text } } : {}),
       workpad: workpadSignal(workpad),

@@ -423,6 +423,8 @@ function Hint({ icon, text }: { icon: string; text: string }) {
 function MoreFeatures() {
   const { colors } = useTheme();
   const more = [
+    { icon: "PanelsTopLeft", title: "Worklane", text: t("Open Worklane from the Paseo workspace header to see its project board.") },
+    { icon: "Play", title: t("Prepare spec in Todo"), text: t("Choose an agent on a Backlog card. Move it to Todo to prepare the spec, then to Development when the spec is ready.") },
     { icon: "ListChecks", title: t("Workpad"), text: t("Agents set the card's type and tags and write an acceptance list before they start; the card shows how many items are met, next to the latest review.") },
     { icon: "ShieldCheck", title: t("Auto review"), text: t("Deliveries are checked before they reach you, and go back to the agent when they fall short.") },
     { icon: "PackageCheck", title: t("Auto wrap up"), text: t("Cards moved to Done or Cancelled have their sessions and workspace archived when nothing is left unsaved. Unwrap in the card brings them back.") },

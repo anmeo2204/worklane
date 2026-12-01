@@ -22,6 +22,7 @@ export const cardFactsSchema = z.strictObject({
   finishedAt: z.string(),
   turnEndedAt: z.string().optional(),
   hasArtifacts: z.boolean(),
+  specReady: z.boolean().optional(),
   hasExternal: z.boolean(),
   hasWorkpad: z.boolean(),
   hasNextMoves: z.boolean(),

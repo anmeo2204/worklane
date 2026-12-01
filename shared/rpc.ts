@@ -252,7 +252,7 @@ export const createTask = defineRpc({
 export const updateTask = defineRpc({
   name: "tasks.update",
   input: taskEdit,
-  output: taskSchema,
+  output: taskSchema.extend({ specStartFailed: z.boolean().optional(), implementationStartFailed: z.boolean().optional() }),
 });
 /** Add or remove single tags without the card revision (CARD-TAGS-SPEC §3). */
 export const updateTaskTags = defineRpc({
@@ -452,7 +452,17 @@ export const moveTask = defineRpc({
 export const placeTask = defineRpc({
   name: "tasks.place",
   input: taskPlacement,
-  output: taskSchema,
+  output: taskSchema.extend({ specStartFailed: z.boolean().optional(), implementationStartFailed: z.boolean().optional() }),
+});
+export const retrySpecPreparation = defineRpc({
+  name: "tasks.retry-spec-preparation",
+  input: z.strictObject({ id: z.string().min(1).max(200) }),
+  output: z.object({ started: z.boolean() }),
+});
+export const retryImplementationStart = defineRpc({
+  name: "tasks.retry-implementation-start",
+  input: z.strictObject({ id: z.string().min(1).max(200) }),
+  output: z.object({ started: z.boolean() }),
 });
 export const listResources = defineRpc({
   name: "resources.list",

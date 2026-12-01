@@ -1175,3 +1175,17 @@ test("get_task gives each card image its absolute path, and the context names th
   expect(ctx.task.images).toEqual([{ ...task.images![0], absolutePath: path }]);
   expect(toolContextSchema.parse(ctx).task.images![0].absolutePath).toBe(path);
 });
+
+test("spec preparation keeps business status in Todo until the user moves the card", async () => {
+  const x = await setup();
+  await x.store.mutate(board => {
+    board.tasks[0].specAgent = { provider: "codex", model: "selected", mode: "full-access" };
+  });
+  const preparing = await x.service.get(x.identity);
+  expect(preparing.allowedStatuses).toEqual([]);
+  await expect(x.service.write(x.identity, "status", { ...input(preparing), status: "development" }))
+    .rejects.toMatchObject({ code: "STATUS_UNAVAILABLE" });
+  expect((await x.store.read()).tasks[0].status).toBe("todo");
+  await expect(x.store.editTask({ id: "t", revision: 1, status: "development", actor: "human" }))
+    .rejects.toThrow("mark the current spec ready first");
+});

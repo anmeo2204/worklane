@@ -1,4 +1,4 @@
-import { laneName, laneProblem } from "../shared/lanes";
+import { laneEnabled, laneName, laneProblem } from "../shared/lanes";
 import { linkContextLines, linksOf } from "../shared/links";
 import { artifactContextLines, artifactsOf } from "../shared/artifacts";
 import { addLink } from "./links";
@@ -149,6 +149,7 @@ function createFingerprint(input: TaskInput) {
     input.insightFindingId ?? null,
     (input.externals ?? []).map((x) => [x.connectionId, x.key, x.itemType ?? null]),
   ];
+  if (input.specAgent) request.push([input.specAgent.provider, input.specAgent.model, input.specAgent.mode, input.specAgent.thinking ?? ""]);
   return createHash("sha256").update(JSON.stringify(request)).digest("hex").slice(0, 32);
 }
 
@@ -499,6 +500,8 @@ export class BoardService {
       const project = board.projects.find((p) => p.id === input.projectId);
       if (!project || project.archivedAt)
         throw new Error("Project is unavailable or archived.");
+      if (input.specAgent && (input.status !== "backlog" || !laneEnabled(project, "todo")))
+        throw new Error("Spec preparation requires a Backlog card and an enabled Todo lane.");
       const laneError = laneProblem(project, input.status);
       if (laneError) throw new Error(laneError);
       // Validated before any workspace exists (CARD-TAGS-SPEC §3).
@@ -621,6 +624,7 @@ export class BoardService {
             revision: 1,
             operationId: input.operationId,
             createFingerprint: createFingerprint(input),
+            ...(input.specAgent ? { specAgent: input.specAgent } : {}),
             createdAt: now,
             updatedAt: now,
             archivedAt: null,

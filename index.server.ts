@@ -1,3 +1,5 @@
+import { ImplementationStart } from "./server/implementation-start";
+import { SpecPreparation } from "./server/spec-preparation";
 import { readCardDetail, readProjectCardIndex, readProjectIdeas } from "./server/card-detail";
 import type { PluginServerContext } from "@getpaseo/plugin/server";
 import type { PaseoApi } from "@getpaseo/client";
@@ -303,6 +305,8 @@ export default function contribute(host: PluginServerContext) {
   server.handle(rpc.wrapup, (input, { paseo }) => wrapups.run(input, paseo));
   server.handle(rpc.unwrap, (input) => restores.unwrap(input.id));
   const tools = new ToolServer(store);
+  const specPreparation = new SpecPreparation(store, tools);
+  const implementationStart = new ImplementationStart(store);
   tools.agents.connectors = connectors;
   // Project memory (PROJECT-MEMORY-SPEC): confirmed knowledge shared across a project's cards.
   const memory = new MemoryService(store, summaries.store, summaries.settings, aiLanguage, (taskId) => summaries.settled(taskId));
@@ -499,18 +503,49 @@ export default function contribute(host: PluginServerContext) {
     );
   };
   const statusOf = async (id: string) => (await store.read()).tasks.find((t) => t.id === id)?.status;
+  const startSpecPreparation = (id: string, paseo: PaseoApi) =>
+    mirrored(paseo, specPreparation.start(id, paseo));
+  const afterPlacement = async (previous: string | undefined, task: Awaited<ReturnType<typeof store.placeTask>>, paseo: PaseoApi) => {
+    afterStatus(previous, task, paseo);
+    if (previous === "todo" && task.status === "development" && task.implementationStart) {
+      try {
+        await implementationStart.start(task.id, paseo);
+        return { ...task, implementationStart: { ...task.implementationStart, sent: true } };
+      } catch (error) {
+        logFailure("Kanban implementation did not start:", error, task.id);
+        return { ...task, implementationStartFailed: true };
+      }
+    }
+    if (previous !== "backlog" || task.status !== "todo" || !task.specAgent) return task;
+    try {
+      await startSpecPreparation(task.id, paseo);
+      return task;
+    } catch (error) {
+      logFailure("Kanban spec preparation did not start:", error, task.id);
+      return { ...task, specStartFailed: true };
+    }
+  };
+  server.handle(rpc.retrySpecPreparation, async ({ id }, { paseo }) => ({
+    started: await startSpecPreparation(id, paseo),
+  }));
+  server.handle(rpc.retryImplementationStart, async ({ id }, { paseo }) => ({
+    started: await implementationStart.start(id, paseo),
+  }));
   server.handle(rpc.updateTask, async (input, { paseo }) => {
     const previous = input.status ? await statusOf(input.id) : undefined;
-    const task = await store.editTask(input);
-    if (input.status) afterStatus(previous, task, paseo);
+    const agent = input.actor === "human" ? await implementationStart.preflight(input.id, input.status, paseo) : undefined;
+    const task = await store.editTask(input, agent);
+    if (!input.status) return task;
+    if (input.actor === "human") return afterPlacement(previous, task, paseo);
+    afterStatus(previous, task, paseo);
     return task;
   });
   server.handle(rpc.updateTaskTags, (input) => store.editTags(input));
   server.handle(rpc.placeTask, async (input, { paseo }) => {
     const previous = await statusOf(input.id);
-    const task = await store.placeTask(input);
-    afterStatus(previous, task, paseo);
-    return task;
+    const agent = await implementationStart.preflight(input.id, input.status, paseo);
+    const task = await store.placeTask(input, agent);
+    return afterPlacement(previous, task, paseo);
   });
   server.handle(rpc.moveProject, (input) => store.moveProject(input));
   server.handle(rpc.updateProject, async (input, { paseo }) => {

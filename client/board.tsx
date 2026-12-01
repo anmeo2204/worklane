@@ -1,3 +1,4 @@
+import { workspaceBoardTarget, type NativeProjectSeed } from "./workspace-project";
 import type { BoardOverview } from "../shared/overview";
 import { imageInputSupported } from "./web-images";
 import { CardDetailProvider, detailQueryOptions, detailUnavailable, invalidateCardViews, useCardDetailQuery, useProjectIdeasQuery } from "./card-detail-query";
@@ -9,6 +10,7 @@ import {
   usePaseo,
   useRpc,
   useSettings,
+  useWorkspace,
   type PluginSurfaceProps,
   type PluginWorkspacePanelProps,
   type PluginScreenParams,
@@ -210,7 +212,7 @@ const noTurnFacts: ReadonlyMap<string, { latestTurn?: { action: string; at: stri
 const appliedAttentionTokens = new Set<string>();
 const consumedIntents = new Set<string>();
 
-export function BoardScreen(props: PluginSurfaceProps & { workspaceId?: string; params?: PluginScreenParams }) {
+export function BoardScreen(props: PluginSurfaceProps & { workspaceId?: string; workspaceProject?: NativeProjectSeed; params?: PluginScreenParams }) {
   return (
     <LocaleRoot>
       <BoardSurface {...props} />
@@ -218,7 +220,7 @@ export function BoardScreen(props: PluginSurfaceProps & { workspaceId?: string; 
   );
 }
 
-function BoardSurface(props: PluginSurfaceProps & { workspaceId?: string; params?: PluginScreenParams }) {
+function BoardSurface(props: PluginSurfaceProps & { workspaceId?: string; workspaceProject?: NativeProjectSeed; params?: PluginScreenParams }) {
   // Wide surfaces get anchored menus; compact surfaces keep the bottom sheet.
   const windowWidth = useWindowDimensions().width;
   const [surfaceWidth, setSurfaceWidth] = useState(0);
@@ -239,6 +241,7 @@ function BoardSurface(props: PluginSurfaceProps & { workspaceId?: string; params
 function BoardContent(
   props: PluginSurfaceProps & {
     workspaceId?: string;
+    workspaceProject?: NativeProjectSeed;
     params?: PluginScreenParams;
     surfaceWidth: number;
     onSurfaceWidth: (width: number) => void;
@@ -523,15 +526,16 @@ function BoardContent(
   const sessionFacts = useMemo(() => new Map((projected?.cards || []).map(c => [c.taskId, new Map(c.sessions.map(s => [s.agentId, s]))])), [projected?.cards]);
   const boardPending = !board && data.isPending;
   const boardError = data.error || (taskId ? detailData.error : null);
-  const linked = props.workspaceId
-    ? board?.tasks.find((t) => t.workspaceId === props.workspaceId)
-    : undefined;
+  const workspaceTarget = workspaceBoardTarget(
+    props.workspaceId, props.workspaceProject?.id, board?.projects ?? [], board?.tasks ?? [],
+  );
+  const scopedProjectId = workspaceTarget?.project.id;
+  const scopedTaskId = workspaceTarget?.task?.id;
   useEffect(() => {
-    if (linked) {
-      setProject(linked.projectId);
-      setTaskState(linked.id);
-    }
-  }, [linked?.id]);
+    if (!scopedProjectId) return;
+    setProject(scopedProjectId);
+    setTaskState(scopedTaskId ?? "");
+  }, [props.workspaceId, scopedProjectId, scopedTaskId]);
   // A dropped project shows in place until the refreshed board agrees.
   const [projectOrderOverride, setProjectOrderOverride] = useState<string[] | null>(null);
   const serverProjects = (board?.projects || [])
@@ -547,7 +551,7 @@ function BoardContent(
   const projects = projectOrderOverride
     ? serverProjects.slice().sort((a, b) => projectOrderOverride.indexOf(a.id) - projectOrderOverride.indexOf(b.id))
     : serverProjects;
-  const showProjectTabs = !compact && projects.length > 0;
+  const showProjectTabs = !compact && (!props.workspaceId || !!scopedProjectId || !!projectId) && projects.length > 0;
   const boardSort: BoardSort = view.values?.boardSort || "manual";
   // What cards show (CARD-DISPLAY-SPEC); one object for all cards so memoized cards stay put.
   const cardActivity = view.values?.cardActivity, cardHiddenKey = (view.values?.cardHidden || []).join(",");
@@ -565,7 +569,9 @@ function BoardContent(
     if (!view.values || next === boardSort) return;
     void view.update({ boardSort: next });
   };
-  const project = pickProject(projects, projectId, lastViewedProject());
+  const project = props.workspaceId
+    ? projects.find(p => p.id === (projectId || scopedProjectId))
+    : pickProject(projects, projectId, lastViewedProject());
   // Returning to the board in this app run reopens the project viewed last; a cold start opens the first.
   useEffect(() => rememberViewedProject(project?.id), [project?.id]);
   const chooseProject = (id: string) => { ignoredLink.current = linkKey; setProject(id); };
@@ -855,10 +861,17 @@ function BoardContent(
         : { id: "attention-dismiss", label: t("Dismiss from Attention"), icon: "BellOff", disabled: pending, onPress: () => dismissFromAttention(item) },
     ];
   };
+  const retryPreparation = useRpc(rpc.retrySpecPreparation);
+  const retryImplementation = useRpc(rpc.retryImplementationStart);
+  const reportPreparation = async (result: Promise<{ specStartFailed?: boolean; implementationStartFailed?: boolean }>) => {
+    const outcome = await result;
+    if (outcome.specStartFailed) toast.error(t("Spec preparation did not start. Retry from the card."));
+    if (outcome.implementationStartFailed) toast.error(t("Implementation did not start. Retry from the card."));
+  };
   const move = (input: { id: string; revision: number; status: Status }) => {
     const from = data.data?.tasks.find((t) => t.id === input.id)?.status;
     void doAction(
-      () => updateTask(input),
+      () => reportPreparation(updateTask(input)),
       t("Moved to {name}", { name: nameOf(input.status) }),
       () => askWrapup(input.id, from, input.status),
     );
@@ -866,7 +879,7 @@ function BoardContent(
   const place = (input: Placement) => {
     const from = data.data?.tasks.find((t) => t.id === input.id)?.status;
     void doAction(
-      () => placeTask(input),
+      () => reportPreparation(placeTask(input)),
       from === input.status ? "" : t("Moved to {name}", { name: nameOf(input.status) }),
       () => askWrapup(input.id, from, input.status),
     );
@@ -886,6 +899,23 @@ function BoardContent(
           setStartRequest({ taskId: card.id, key: `start-${Date.now()}` });
         },
       },
+      ...(card.status === "todo" && card.specAgent ? [{
+        id: "retry-spec-preparation", label: t("Retry spec preparation"), icon: "Play" as const, disabled: locked,
+        onPress: () => void doAction(async () => {
+          await retryPreparation({ id: card.id });
+          setTask(card.id);
+        }),
+      }] : []),
+      ...(factsByTask.get(card.id)?.specReady ? [
+        { kind: "label" as const, id: "spec-ready", label: t("Spec ready") },
+      ] : []),
+      ...(card.status === "development" && card.implementationStart && !card.implementationStart.sent ? [{
+        id: "retry-implementation-start", label: t("Retry implementation start"), icon: "Play" as const, disabled: locked,
+        onPress: () => void doAction(async () => {
+          await retryImplementation({ id: card.id });
+          setTask(card.id);
+        }),
+      }] : []),
       { id: "link", label: t("Link to a card…"), icon: "Link", disabled: locked, onPress: () => setLinking(card) },
       { id: "follow-up", label: t("New follow-up task"), icon: "CornerDownRight", disabled: locked, onPress: () => followUp(card) },
       ...attentionMenuEntry(card),
@@ -1342,6 +1372,7 @@ function BoardContent(
       outputSession: pickOutputSession(sessions, t.workspaceId, managedIds),
       progress: cardProgress(summaries.data, t.id),
       questions: facts?.questions ?? 0,
+      specReady: facts?.specReady,
       ideas: openIdeaCount.get(t.id) || 0,
       externalKey: externalKeys.get(t.id)?.text,
       externalFamily: externalKeys.get(t.id)?.family,
@@ -1955,13 +1986,13 @@ function BoardContent(
             <View style={{ maxWidth: 360, gap: space[3], alignItems: "center" }}>
               <Icon name="PanelsTopLeft" size={28} color={colors.foregroundMuted} />
               <Label bold size={font.lg}>
-                {t("No projects yet")}</Label>
+                {props.workspaceProject ? props.workspaceProject.name : t("No projects yet")}</Label>
               <View style={{ paddingBottom: space[2] }}>
                 <Label muted size={font.md}>
-                  {t("A project maps to one Paseo project root. Add tasks to it and each task gets its own workspace and sessions.")}</Label>
+                  {props.workspaceProject ? t("This Paseo project is not linked to Worklane.") : t("A project maps to one Paseo project root. Add tasks to it and each task gets its own workspace and sessions.")}</Label>
               </View>
               <Button primary icon="Plus" onPress={() => setProjectForm("new")}>
-                {t("Create project")}</Button>
+                {props.workspaceProject ? t("Add this project to Worklane") : t("Create project")}</Button>
               <View style={{ paddingTop: space[3] }}>
                 <ConceptStrip onTour={() => setWelcomeOpen(true)} />
               </View>
@@ -2534,6 +2565,7 @@ function BoardContent(
           <ProjectForm
             key={`${projectForm}${reviewOn ? ":review" : ""}`}
             project={projectForm === "edit" ? project : undefined}
+            nativeSeed={projectForm === "new" && !scopedProjectId ? props.workspaceProject : undefined}
             reviewOn={projectForm === "edit" && reviewOn}
             laneCounts={Object.fromEntries(
               shownStatuses.map((s) => [s, tasks.filter((t) => t.status === s && !t.archivedAt).length]),
@@ -2853,7 +2885,12 @@ function KeyHint({ children }: { children: string }) {
 
 
 export function WorkspaceBoard(props: PluginWorkspacePanelProps) {
-  return <BoardScreen {...props} workspaceId={props.workspaceId} />;
+  const project = useWorkspace(
+    props.workspaceId,
+    workspace => ({ id: workspace.projectId, path: workspace.projectRootPath, name: workspace.projectDisplayName }),
+    (one, two) => one?.id === two?.id && one?.path === two?.path && one?.name === two?.name,
+  );
+  return <BoardScreen key={props.workspaceId} {...props} workspaceId={props.workspaceId} workspaceProject={project ?? undefined} />;
 }
 
 /** A tag option in the board filter; "module/" options match by prefix. */

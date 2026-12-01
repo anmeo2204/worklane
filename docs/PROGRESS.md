@@ -11,6 +11,33 @@
 - Verification results are recorded on PR #103. Desktop and physical-phone visual acceptance remain UNRUN.
 - Onboarding and telemetry need no changes for this existing table-rendering refinement.
 
+## Workpad acceptance and MCP recovery — 2026-12-01
+
+- Contract: [Workpad](WORKPAD-SPEC.md#agent-acceptance-and-request-recovery). Agent instructions reuse acceptance from the card or its referenced spec and keep verification evidence in progress or delivery notes. An MCP write that still returns `UNAUTHORIZED` after a fresh read and one retry uses the session CLI with a private saved snapshot.
+- Passed: `npm run typecheck` exit 0; focused Vitest exit 0 (77 passed); `npm test` exit 0 (1,649 passed, 6 skipped), with `NODE_ENV=test FLOWLY_TELEMETRY=0`. The real MCP test covers first Workpad creation after tags, refusal of a corrupt signature without writes, and the receipt from a valid continuation.
+- Initial focused run failed on three assertions covering the checklist length, the old wording, and packaged skill synchronization. Shortened the checklist within its existing limit, updated the wording assertion and synchronized the packaged skill before rerunning.
+- Unrun: a new live Codex or Kiro turn using the updated instructions. The earlier Luna signature failure has no confirmed cause. No new user-facing controls or workflow entry points warrant tour copy or a tip. No telemetry change.
+
+
+## Backlog → Todo spec preparation — 2026-12-01
+
+- [Contract](LANE-SPEC-PREPARATION-SPEC.md): opt-in Backlog cards save the user's selected agent. A human move to Todo opens one scoped session for spec preparation and leaves implementation to a later user action. A stable session identity supports retries.
+- Passed: final typecheck exit 0, full Vitest exit 0 (1,652 passed, 6 skipped), live new spec, existing spec and Kiro-format reuse cases via RPC on Paseo 0.18.1. Initial typecheck exit 2 resolved before rerun. Fixture cleanup confirmed. [Verification](verification/lane-spec-preparation-2026-12-01/REPORT.md)
+- Unrun: desktop and compact UI, native Kiro Specs activation, independent exact-commit verification. Development continuation is the next phase.
+- Updated the welcome tour and README. The opt-in control and tour already explain the start action, so no additional one-time tip. No telemetry fields were added.
+
+## Todo → Development implementation start — 2026-12-01
+
+- [Contract](LANE-SPEC-PREPARATION-SPEC.md#spec-ready-and-development): the prepared session records a single canonical artifact. The card shows Spec ready. A human move with current readiness and an idle session records a stable message ID, then instructs the same session. Pending send can be retried from Development.
+- Passed: final typecheck and full Vitest exit 0 (1,654 passed, 6 skipped), two live probes exit 0, fixture tests 2/2. The native timeline showed exactly one implementation message and the same session delivered to In review. [Verification](verification/lane-implementation-start-2026-12-01/REPORT.md)
+- Unrun: desktop/compact drag (the CUA API could not bind the required window), native acknowledgement loss, Kiro workflow and independent exact-commit milestone check. The welcome tour and README cover the move; the visible readiness state and added retry affordance explain the action without a one-time tip. No heartbeat fields added.
+
+## Worklane workspace header — 2026-12-01
+
+- [Contract](SHORTCUTS-SPEC.md#workspace-header-entry): register one SDK header action per workspace and open the existing workspace panel. Resolve the board by explicit card binding, then native Paseo project ID. Unlinked projects offer the prefilled project form.
+- Passed: typecheck and full tests exit 0 (1,656 passed, 6 skipped), installed app renderer includes the SDK header container, Worklane reload exit 0 and live `board.read` succeeded. Direct installation reused an existing ID and was refused; a persisted config change needed live application through the daemon API. [Verification](verification/workspace-header-2026-12-01/REPORT.md)
+- Unrun: desktop and compact UI clicks, independent exact-commit verification. Updated welcome tour and README for the visible entry point. No one-time tip or telemetry fields added.
+
 # Implementation progress
 
 ## Memory card limit counts new memories only (card "单个任务记忆条数上限优化") — 2026-11-27

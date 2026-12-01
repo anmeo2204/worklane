@@ -34,6 +34,7 @@ export function restoredTask(fields: FormDraftFields | undefined, project: Proje
     branchName: text("branchName"),
     baseRef: text("baseRef"),
     startAgent: draftField.flag(fields, "startAgent"),
+    prepareSpec: draftField.flag(fields, "prepareSpec"),
     agent: provider !== undefined ? { provider, model: text("model") || "", mode: text("agentMode") || "", thinking: text("thinking") || "" } : null,
     prompt: text("prompt"),
     externals,

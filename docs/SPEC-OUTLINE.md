@@ -1,5 +1,9 @@
 # Paseo Kanban Plugin：Spec 大纲与路线图
 
+- [Workspace header entry](SHORTCUTS-SPEC.md#workspace-header-entry) — Worklane opens the board for the current Paseo workspace.
+
+- [Lane-triggered spec preparation](LANE-SPEC-PREPARATION-SPEC.md) — opt-in Backlog cards prepare their spec with the selected agent in Todo.
+
 - [Worklane fork](WORKLANE-SPEC.md): product identity, fresh storage, and upstream tracking.
 
 2026-11-16 新建任务 / 新建会话草稿（已实现，分支 fix/form-drafts）：关闭、取消、Esc、返回都保留草稿，重开恢复文字、选择和已读入图片；任务草稿按项目、会话草稿按卡片、普通入口与 idea/insight/follow-up 预填来源分开。草稿存在 daemon（`form-drafts.json` + `form-draft-images/`），旧 revision 被拒，加载失败不保存，保存失败留在表单并提供“关闭但不保存”；创建成功即清空，任务草稿保存 operationId，重试不会建第二张卡。[FORM-DRAFTS-SPEC](FORM-DRAFTS-SPEC.md)。

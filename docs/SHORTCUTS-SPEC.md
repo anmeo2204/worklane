@@ -79,3 +79,11 @@
 1. 纯逻辑单测：按键解析（大小写、修饰键、repeat、IME、屏蔽、紧凑）、卡片网格导航（空板、首次选中、列内上下、跨列/跳过空列/行号截断）、intent 参数解析（新鲜度、未知值、重复消费）。
 2. `npm run typecheck`、`npm test` 通过。
 3. UNRUN（需要真实宿主窗口）：桌面实际按键触发、焦点进入看板的方式、宿主 Command Center 条目显示与跳转、帮助弹层外观。
+
+## Workspace header entry
+
+The native Paseo workspace header shows a Worklane button in its plugin contribution area beside the workspace actions. The host controls the order relative to its Commit and layout controls. The button opens the existing workspace panel. Registrations follow the host workspace inventory and are removed when the workspace or plugin contribution disappears. No plugin-level workspace polling is needed.
+
+A visible card explicitly bound to that workspace opens with its board. For a workspace without a visible card, the panel activates the Worklane project linked to the native Paseo project ID. Project names and paths are presentation data. An unlinked workspace offers **Add this project to Worklane**, opening the normal project form prefilled with the native project. Opening the panel never creates or relinks a project.
+
+Acceptance: two native projects with the same display name resolve independently. A bound card wins over a preserved foreign native workspace owner. An unlinked workspace offers its own native project without opening an unrelated board. Global sidebar and command navigation continue to work.

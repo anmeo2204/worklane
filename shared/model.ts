@@ -297,6 +297,13 @@ export const cardImageSchema = z.object({
   createdAt: timestamp,
 });
 export type CardImage = z.infer<typeof cardImageSchema>;
+const specAgent = z.strictObject({
+  provider: z.string().regex(/^[A-Za-z0-9_-]+$/).max(120),
+  model: z.string().trim().min(1).max(240),
+  mode: z.string().trim().max(240),
+  thinking: z.string().trim().max(120).optional(),
+});
+
 export const taskSchema = z.object({
   id: z.string(),
   projectId: z.string(),
@@ -313,6 +320,9 @@ export const taskSchema = z.object({
   tags: z.array(taskTagSchema).max(tagLimits.perTask).optional(),
   /** Absent: no images. Description images, oldest first (CARD-IMAGES-SPEC). */
   images: z.array(cardImageSchema).max(cardImageLimit).optional(),
+  specAgent: specAgent.optional(),
+  specReady: z.object({ agentId: z.string(), artifactId: z.string(), target: z.string(), artifactUpdatedAt: timestamp, revision: z.number().int() }).optional(),
+  implementationStart: z.object({ agentId: z.string(), target: z.string(), messageId: z.string(), sent: z.boolean() }).optional(),
   position: z.number(),
   revision: z.number().int().positive(),
   operationId: z.string(),
@@ -729,6 +739,7 @@ export const taskInput = z.strictObject({
   mode: z.enum(["existing", "directory", "worktree"]),
   workspaceId: z.string().optional(),
   baseRef: z.string().default(""),
+  specAgent: specAgent.optional(),
   branchName: z.string().optional(),
   /** Create from this open idea (IDEAS-SPEC §6). */
   ideaId: z.string().min(1).optional(),

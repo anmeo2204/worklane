@@ -388,3 +388,15 @@ test("a repeated create returns its card, but different content under the same o
   });
   expect((await x.service.createTask({ ...x.input, operationId: "op-2", title: "Other" }, x.paseo)).id).toBe(second.id);
 });
+
+test("an opted-in Backlog card persists its specific agent and rejects conflicting create retries", async () => {
+  const x = await setup();
+  const specAgent = { provider: "codex", model: "selected", mode: "full-access", thinking: "low" };
+  const input = { ...x.input, status: "backlog" as const, specAgent };
+  await expect(x.service.createTask({ ...input, status: "todo" }, x.paseo)).rejects.toThrow("requires a Backlog card");
+  expect(x.create).not.toHaveBeenCalled();
+  const task = await x.service.createTask(input, x.paseo);
+  expect((await x.store.read()).tasks.find((x) => x.id === task.id)?.specAgent).toEqual(specAgent);
+  await expect(x.service.createTask({ ...input, specAgent: { ...specAgent, model: "different" } }, x.paseo)).rejects.toThrow(operationReusedMessage);
+  expect(x.create).toHaveBeenCalledTimes(1);
+});

@@ -1,3 +1,4 @@
+import { stageImplementation } from "./implementation-start";
 import { laneName, laneProblem } from "../shared/lanes";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -171,7 +172,7 @@ export class BoardStore {
     if (!this.storage) throw new Error("This store keeps board.json only.");
     return this.storage;
   }
-  async editTask(input: TaskEdit): Promise<Task> {
+  async editTask(input: TaskEdit, preparedAgent?: string): Promise<Task> {
     return this.mutate((board) => {
       const task = board.tasks.find((t) => t.id === input.id);
       if (!task) throw new Error("Task not found.");
@@ -184,6 +185,11 @@ export class BoardStore {
         const laneError = laneProblem(board.projects.find((p) => p.id === task.projectId), input.status);
         if (laneError) throw new Error(laneError);
       }
+      if (task.specAgent && previous === "todo" && input.status === "development" &&
+          ((input.title !== undefined && input.title !== task.title) ||
+           (input.description !== undefined && input.description !== task.description)))
+        throw new Error("Save the changed requirements and have the session mark the spec ready again before starting.");
+      if (input.status !== undefined) stageImplementation(board, task, input.status, preparedAgent);
       if ((input.tags === undefined) !== (input.tagsBase === undefined))
         throw new Error("Tags and the tags the form started from must be sent together.");
       const tagChange =
@@ -241,7 +247,7 @@ export class BoardStore {
       return { value: task, changed: true };
     });
   }
-  placeTask(input: TaskPlacement): Promise<Task> {
+  placeTask(input: TaskPlacement, preparedAgent?: string): Promise<Task> {
     return this.transaction((board) => {
       const task = board.tasks.find((t) => t.id === input.id);
       if (!task) throw new Error("Task not found.");
@@ -270,6 +276,7 @@ export class BoardStore {
       }
       if (task.status === input.status && column.indexOf(task) === index)
         return { value: task, changed: false };
+      stageImplementation(board, task, input.status, preparedAgent);
       let position = slotPosition(peers, index);
       if (position === null) {
         peers.forEach((t, i) => {
@@ -280,6 +287,8 @@ export class BoardStore {
       const previous = task.status;
       task.status = input.status;
       task.position = position;
+      if (previous === task.status && task.specReady?.revision === task.revision)
+        task.specReady.revision++;
       task.revision++;
       task.updatedAt = new Date().toISOString();
       if (previous !== task.status)

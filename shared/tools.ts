@@ -139,6 +139,8 @@ export const statusInputSchema = z.strictObject({
 export const progressInputSchema = z.strictObject({
   ...base,
   kind: z.enum(["progress", "blocker", "result", "question"]).default("progress"),
+  specArtifactId: z.string().trim().min(1).max(200).optional()
+    .describe("For a Todo preparation result, the ID of the existing card artifact containing the canonical spec."),
   nextMoves: deliveryMoves,
   outputs: deliveryOutputs,
 });

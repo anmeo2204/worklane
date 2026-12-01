@@ -91,6 +91,7 @@ export function TaskCard({
   output,
   progress,
   questions = 0,
+  specReady = false,
   ideas = 0,
   externalKey = "",
   externalFamily,
@@ -123,6 +124,7 @@ export function TaskCard({
   /** Latest progress summary state (TASK-SUMMARY-SPEC). */
   progress?: { state: string; at: string } | null;
   /** Open agent questions awaiting the user's reply. */
+  specReady?: boolean;
   questions?: number;
   /** Open ideas proposed on this card (IDEAS-SPEC §5.1). */
   ideas?: number;
@@ -315,6 +317,7 @@ export function TaskCard({
         <Label medium size={font.base} lines={3} selectable={false}>
           {task.title}
         </Label>
+        {specReady && <Label muted size={font.sm} selectable={false}>{t("Spec ready")}</Label>}
         {lines.progress && !!progress && <ProgressLine state={progress.state} time={relativeTime(progress.at)} />}
         {lines.output && output && <OutputLine output={output} time={outputTime} />}
         <CardSignals

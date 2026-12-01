@@ -1,3 +1,4 @@
+import type { NativeProjectSeed } from "./workspace-project";
 import { enabledStatuses, laneName, projectLanes } from "../shared/lanes";
 import { LaneEditor } from "./lane-editor";
 import { useBoardView } from "./board-view";
@@ -53,6 +54,7 @@ const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.
 
 export function ProjectForm({
   project: initialProject,
+  nativeSeed,
   laneCounts = {},
   showArchived,
   onShowArchived,
@@ -61,6 +63,7 @@ export function ProjectForm({
   reviewOn,
 }: {
   project?: Project;
+  nativeSeed?: NativeProjectSeed;
   /** Opened from What's new to turn Auto review on: the section first, its switch on (GUARDRAILS-SPEC §10). */
   reviewOn?: boolean;
   /** Live cards per lane, so lanes in use can't be turned off. */
@@ -84,11 +87,11 @@ export function ProjectForm({
   const resources = useResourcesQuery();
   const modelPrefs = useSettings(modelSettings);
   const globalModel = agentModelFromValues(modelPrefs.status === "ready" ? modelSettingsValues(modelPrefs.values) : null);
-  const [title, setTitle] = useState(project?.title || ""),
+  const [title, setTitle] = useState(project?.title || nativeSeed?.name || ""),
     [description, setDescription] = useState(project?.description || ""),
-    [primaryPath, setPrimary] = useState(project?.primaryPath || ""),
-    [nativeId, setNative] = useState(project?.paseoProjectId || ""),
-    [source, setSource] = useState<"directory" | "linked" | "native">("directory"),
+    [primaryPath, setPrimary] = useState(project?.primaryPath || nativeSeed?.path || ""),
+    [nativeId, setNative] = useState(project?.paseoProjectId || nativeSeed?.id || ""),
+    [source, setSource] = useState<"directory" | "linked" | "native">(nativeSeed ? "native" : "directory"),
     [links, setLinkList] = useState<string[]>(() => project?.links?.map((l) => l.target) ?? []),
     [autoStatus, setAutoStatus] = useState(project?.autoStatus !== false),
     [workpad, setWorkpad] = useState(project?.workpad !== false),
@@ -557,13 +560,16 @@ function TaskFormBody({
   // Optional first agent for a new task (remembered on/off choice).
   const view = useBoardView();
   const [startAgent, setStartAgentState] = useState<boolean | null>(restored.startAgent ?? null);
-  const startChosen = !task && (startAgent ?? view.values?.startAgentOnCreate ?? true);
+  const [prepareSpec, setPrepareSpec] = useState(restored.prepareSpec ?? false);
+  const canPrepareSpec = !task && status === "backlog" && enabledStatuses(project).includes("todo");
+  const prepareChosen = canPrepareSpec && prepareSpec;
+  const startChosen = !task && !prepareChosen && (startAgent ?? view.values?.startAgentOnCreate ?? true);
   const setStartAgent = (next: boolean) => {
     setStartAgentState(next);
     if (view.values && view.values.startAgentOnCreate !== next) void view.update({ startAgentOnCreate: next });
   };
   const choice = useAgentChoice({
-    enabled: ready && startChosen,
+    enabled: ready && (startChosen || prepareChosen),
     cwd: project.primaryPath,
     defaults: restored.agent ? { ...restored.agent, provider: restored.agent.provider || agentDefaults?.provider || "" } : agentDefaults,
   });
@@ -595,6 +601,7 @@ function TaskFormBody({
       branchName,
       baseRef,
       ...(startAgent === null ? {} : { startAgent }),
+      prepareSpec,
       provider: choice.provider,
       model: choice.model,
       agentMode: choice.mode,
@@ -646,6 +653,7 @@ function TaskFormBody({
             priority,
             type: type || undefined,
             ...(tags.length ? { tags } : {}),
+            ...(prepareChosen ? { specAgent: { provider: choice.provider, model: choice.chosenModel, mode: choice.chosenMode, thinking: choice.chosenThinking || undefined } } : {}),
             mode,
             workspaceId: mode === "existing" ? workspaceId : undefined,
             baseRef,
@@ -665,7 +673,11 @@ function TaskFormBody({
         const uploaded = await uploadCardImages(addImage, result.id, result.revision, pendingImages, makeThumbnail, message);
         if (uploaded.problems.length) toast.error(uploaded.problems.join(" "));
       }
-      if (task) return onSaved(result.id, undefined, result.status);
+      if (task) {
+        if ("specStartFailed" in result && result.specStartFailed) toast.error(t("Spec preparation did not start. Retry from the card."));
+        if ("implementationStartFailed" in result && result.implementationStartFailed) toast.error(t("Implementation did not start. Retry from the card."));
+        return onSaved(result.id, undefined, result.status);
+      }
       if (!startChosen) return onSaved(result.id);
       try {
         const session = await launchKanbanSession({ paseo, contextRead, prepare }, result, {
@@ -702,7 +714,8 @@ function TaskFormBody({
     !foreignConfirm &&
     !!title.trim() &&
     !(!task && mode === "existing" && !workspaceId) &&
-    !(startChosen && (!choice.ready || !prompt.trim()));
+    !(startChosen && (!choice.ready || !prompt.trim())) &&
+    !(prepareChosen && !choice.ready);
   // Enter submits, Shift+Enter is a new line.
   const submit = canSave ? () => void save() : undefined;
   return (
@@ -891,10 +904,11 @@ function TaskFormBody({
           )}
           {!task && (
             <View style={{ gap: 12 }}>
-              <Toggle
-                title={t("Start an agent now")}                value={startChosen}
-                onChange={setStartAgent}
-              />
+              {canPrepareSpec && (
+                <Toggle title={t("Prepare spec in Todo")} value={prepareChosen} onChange={setPrepareSpec} />
+              )}
+              {!prepareChosen && <Toggle title={t("Start an agent now")} value={startChosen} onChange={setStartAgent} />}
+              {prepareChosen && <AgentPicker choice={choice} disabled={pending} />}
               {startChosen && (
                 <>
                   <AgentPicker choice={choice} disabled={pending} />
